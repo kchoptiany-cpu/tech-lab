@@ -35,3 +35,6 @@ Learning-first responsive dashboard, nine existing module tiles and account sett
 
 ## 3.8.6 — Unified Design consolidated release
 Stages 3.8.2–3.8.5 delivered in a single release: module headers and live counters, record status chips, purchase status, inventory summary, Academy sector cards, Toolkit icons/results and shared forms/settings. Existing data and event paths retained. 3.8.6 regression tested in simulated DOM; actual browser/owner visual acceptance remains pending.
+
+## 3.8.9 — Expanded toolkit, references, diagnostics
+22 new calculators (34 total), category/search navigation, seven reference cards with local diagrams, six diagnostic checklists with session state and explicit save to existing knowledge records. Existing database schema and AI integration unchanged. Pinout cards are generic signal references, not verified board-specific pinouts. Diagrams are educational.
