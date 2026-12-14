@@ -12,7 +12,7 @@ function setup(owner=true,initial={}){
     createElement:()=>({...node(),content:{firstElementChild:node()}}),
     addEventListener:(k,fn)=>(events[k]??=[]).push(fn)}
   const ctx=vm.createContext({document,window:{scrollTo(){}},Option:class{},console,Intl,alert(msg){throw Error(msg)}})
-  for(const path of ['mentor.js','assets/workshop.3.5.1.js'])vm.runInContext(load(path),ctx,{filename:path})
+  for(const path of ['mentor.js','assets/workshop.3.5.2.js'])vm.runInContext(load(path),ctx,{filename:path})
   const apply=ctx.startTechLab(initial,s=>saved=JSON.parse(s),[],[],{canMentor:()=>owner})
   async function click(dataset,input='',mode='lesson'){
     const box={dataset:{ai:'1.1'},replaceWith(){},querySelector:s=>({value:s==='select'?mode:input})}
@@ -79,7 +79,7 @@ test('pulpit i wszystkie moduły bez zmiany zapisanych danych',async()=>{
  assert.equal(JSON.stringify(a.state()),before)
 })
 const clockEnv=vm.createContext({})
-vm.runInContext(load('assets/workshop.3.5.1.js'),clockEnv)
+vm.runInContext(load('assets/workshop.3.5.2.js'),clockEnv)
 test('pomiar przerywa bezczynność, pauza nie dubluje zapisu, kolejna lekcja ma osobny czas',()=>{
  let time=0
  const rows=[]
