@@ -7,12 +7,12 @@ const load=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8')
 function setup(owner=true,initial={}){
   const events={},nodes={}
   let saved
-  const node=()=>({value:'',elements:new Proxy({},{get:()=>node()}),style:{},classList:{toggle(){},add(){},remove(){}},addEventListener(){},replaceChildren(){},querySelectorAll:()=>[],appendChild(){},scrollIntoView(){}})
+  const node=()=>({value:'',dataset:{},elements:new Proxy({},{get:()=>node()}),style:{},classList:{toggle(){},add(){},remove(){}},addEventListener(){},replaceChildren(){},querySelectorAll:()=>[],appendChild(){},scrollIntoView(){}})
   const document={getElementById:id=>nodes[id]??=node(),querySelectorAll:()=>[],querySelector:()=>null,
     createElement:()=>({...node(),content:{firstElementChild:node()}}),
     addEventListener:(k,fn)=>(events[k]??=[]).push(fn)}
   const ctx=vm.createContext({document,window:{scrollTo(){}},Option:class{},console,Intl,alert(msg){throw Error(msg)}})
-  for(const path of ['mentor.js','assets/workshop.3.4.10-mentor.js'])vm.runInContext(load(path),ctx,{filename:path})
+  for(const path of ['mentor.js','assets/workshop.3.5.0.js'])vm.runInContext(load(path),ctx,{filename:path})
   const apply=ctx.startTechLab(initial,s=>saved=JSON.parse(s),[],[],{canMentor:()=>owner})
   async function click(dataset,input='',mode='lesson'){
     const box={dataset:{ai:'1.1'},replaceWith(){},querySelector:s=>({value:s==='select'?mode:input})}
@@ -64,4 +64,17 @@ test('adapter wyłączony domyślnie, odmowa dostępu i brak ponowień',async()=
   assert.equal((await generate(p)).status,429)
   assert.equal(calls,1)
   assert.equal((await generate({...p,send:async()=>Response.json({candidates:[{finishReason:'STOP',content:{parts:[{text:'OK'}]}}]})})).reply,'OK')
+})
+test('pulpit i wszystkie moduły bez zmiany zapisanych danych',async()=>{
+ const a=setup(true,{lab:{records:{projects:[{id:'p',title:'ESP32',status:'W trakcie'},{id:'q',title:'Test',status:'Planowany'}]}}})
+ const before=JSON.stringify(a.state())
+ for(const labnav of ['home','shopping','inventory','ideas','knowledge','printing','network','projects','academy','home']){
+   await a.click({labnav})
+   if(labnav==='projects'){
+     assert.match(a.html(),/class="kanban"/)
+     assert.match(a.html(),/data-bom="1">Materiały/)
+   }
+   if(labnav==='inventory')assert.match(a.html(),/data-stockview="grid"/)
+ }
+ assert.equal(JSON.stringify(a.state()),before)
 })

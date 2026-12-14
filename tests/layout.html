@@ -1,0 +1,62 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><title>TECH LAB · test widoków</title>
+<style>body{background:#0d1117;color:#e3fcf9;font:14px system-ui}iframe{display:block;border:0;pointer-events:none;margin-top:8px}pre{white-space:pre-wrap}</style>
+<h1>Test interfejsu · dane fikcyjne</h1><pre id="result">Testowanie…</pre>
+<script>
+async function run(){
+ const html=await (await fetch('../index.html',{cache:'no-store'})).text()
+ const doc=new DOMParser().parseFromString(html,'text/html')
+ const entry=doc.querySelector('#privateApp')
+ entry.hidden=false
+ entry.querySelector('#syncStatus').textContent='Połączono · test'
+ const scripts=[...doc.scripts].filter(n=>/\/(shell|workshop[.\d]+)\.js$|mentor\.js$/.test(n.getAttribute('src'))&&!n.src.includes('cloud.'))
+ const css=[...doc.querySelectorAll('link[rel=stylesheet]')].map(n=>n.outerHTML).join('')
+ if(scripts.length!==3)throw Error('Sprawdź zestaw skryptów testowych')
+ function check(){
+  const q=s=>document.querySelector(s),click=s=>{if(!q(s))throw Error(s);q(s).click()}
+  function send(text){parent.postMessage({result:text},'*')}
+  window.addEventListener('error',e=>send('ERR '+e.message))
+  try{
+   const product={id:101,name:'Moduł ESP32 z portem USB-C',shop:'Botland',price:39.99,qty:2,total:79.98,net:32.51,cat:'Elektronika',stockEligible:true,list:'v9'}
+   const projects=['Stacja pogodowa ESP32','Miernik parametrów audio','Organizacja warsztatu','Sieć domowa'].map((title,i)=>({title,id:'p'+i,status:i<2?'W trakcie':'Planowany'}))
+   const state={done:{101:true},received:{101:true},lab:{progress:{'1.1':{status:'W trakcie nauki'}},sessions:[{minutes:80}]}}
+   startTechLab(state,()=>{},[product,{...product,id:102,name:'Zestaw przewodów połączeniowych',total:2460.50}],projects,{canMentor:()=>true})
+   const wide=[]
+   const measure=name=>{if(document.documentElement.scrollWidth>innerWidth+1)wide.push(name)}
+   measure('home')
+   if(innerWidth<=900){
+     click('#menuToggle')
+     if(q('#rail').inert)throw Error('menu')
+   }
+   for(const name of ['shopping','inventory','projects','ideas','printing','network','knowledge','academy','home']){
+     click('#labNav [data-labnav="'+name+'"]')
+     measure(name)
+     if(name==='shopping'){click('.filterPanel summary');click('.productInfo summary');measure('filtry');click('#addProduct');if(!q('#productEditor').open)throw Error('produkt');q('#productEditor').close()}
+     if(name==='inventory'){click('[data-stockview="grid"]');click('.operations summary');measure('stockGrid')}
+     if(name==='projects'){click('[data-editrecord="1"]');if(!q('#entryDialog').open)throw Error('edycja');q('#entryDialog').close()}
+     if(name==='academy'&&document.querySelectorAll('[data-ai]').length!==141)throw Error('lekcje')
+   }
+   click('#quickAdd');click('[data-create="ideas"]')
+   if(!q('#entryDialog').open)throw Error('dodaj')
+   q('#entryDialog').close()
+   click('#labNav [data-labnav="home"]')
+   send(wide.length?'Za szerokie: '+wide.join(', '):'OK')
+  }catch(e){send('ERR '+e.message)}
+ }
+ const body='<base href="'+new URL('../',location.href)+'">'+css+entry.outerHTML+scripts.map(n=>n.outerHTML).join('')+'<script>('+check.toString()+')()<\/script>'
+ const report=document.getElementById('result')
+ report.textContent=''
+ for(const width of [390,1280,320,768,1024]){
+   const f=document.createElement('iframe')
+   f.sandbox='allow-scripts'
+   f.inert=true
+   f.width=width;f.height=900
+   addEventListener('message',e=>{
+     if(e.source!==f.contentWindow||!e.data?.result)return
+     report.textContent+=width+' px · '+e.data.result+'\n'
+   })
+   f.srcdoc=body
+   document.body.append(f)
+ }
+}
+run().catch(e=>document.getElementById('result').textContent=e.message)
+</script></html>
