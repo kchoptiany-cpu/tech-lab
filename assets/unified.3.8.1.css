@@ -1,0 +1,30 @@
+
+/* TECH LAB Unified Design — foundation + home, v3.8.1 */
+:root{--bg:#08131e;--panel:#112332;--line:#29465a;--muted:#a9bdcc;--accent:#39d6ee;--r:16px;--ud-icon:#78d8f6;--ud-surface:#0d1d2b}
+body{background:var(--bg);color:#eff7ff}
+#rail{background:#0d1b28} .topbar{background:#08131ef5} .tl-accent{color:var(--accent)}
+#privateApp .labcard,#privateApp .pane,#privateApp article,#privateApp .stat,#privateApp .tools,#privateApp .budget{background:var(--panel);border-color:var(--line)}
+#privateApp button:not(.primary):not(.udTile):not(.udSettings):not(.danger){border-color:#315064}
+#privateApp button.active,#privateApp button[aria-pressed=true]{color:#a1edff;background:#173847;border-color:#36809b}
+#privateApp button.primary,#quickAdd{background:var(--accent);color:#071722}
+#privateApp input:not([type=checkbox]):not([type=range]):not([type=radio]),#privateApp select,#privateApp textarea{background:#0b1c29;border-color:#315064}
+#privateApp input[type=range]{accent-color:var(--accent)}
+#privateApp :focus-visible{outline:2px solid #78d8f6;outline-offset:3px}
+#privateApp dialog{background:var(--panel);border-color:var(--line)}
+#privateApp .glyph{color:var(--ud-icon)}
+.udHero{display:grid;grid-template-columns:minmax(90px,24%) minmax(0,1fr);align-items:center;gap:clamp(14px,3vw,34px);padding:clamp(18px,3vw,38px);border:1px solid #2e91ac;border-radius:22px;background:radial-gradient(ellipse at 12% 25%,#164766,transparent 58%),linear-gradient(120deg,#102b40,#0c1c2a);box-shadow:0 10px 32px #0003}
+.udHeroIcon{display:grid;place-items:center;align-self:stretch;min-width:0}
+.udHeroIcon .glyph{width:clamp(64px,11vw,136px);height:auto;max-width:100%;aspect-ratio:1;stroke-width:1.15;filter:drop-shadow(0 0 14px #2abde477)}
+.udHeroBody{min-width:0}.udHeroBody h2{font-size:clamp(28px,4vw,46px);margin:4px 0}.udNext{font-size:clamp(14px,2vw,20px);font-weight:650;margin:4px 0;color:#e5f5ff}.udHeroBody>small{color:var(--muted)}
+.udProgressLabel{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:12px;margin:16px 0 5px}.udProgressLabel strong{color:#8cecff;text-align:right}.udHero .labprogress{height:8px;background:#28495c}.udHero .labprogress i{background:var(--accent)}
+.udContinue{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:14px;min-height:44px}.udStudy{display:block;margin-top:8px;font-size:12px}
+.udSectionTitle{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:24px 0 10px}.udSectionTitle h2{margin:0}.udSectionTitle small{color:var(--muted)}
+.udTiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.udTile{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:7px;min-width:0;min-height:162px;padding:15px 10px;background:linear-gradient(145deg,#173344,#102332 75%);border:1px solid var(--line);border-radius:18px;color:#eff7ff;white-space:normal;overflow-wrap:anywhere}
+.udTileIcon{display:grid;place-items:center;color:var(--ud-icon)}.udTileIcon .glyph{width:38px;height:38px;stroke-width:1.55}.udTile strong{font-size:clamp(14px,1.9vw,19px);line-height:1.18}.udTileDesc{font-size:12px;color:#b5c8d6;line-height:1.25}.udTile small{font-size:11px;color:#87cde0;line-height:1.3}
+.udSettings{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;text-align:left;gap:14px;padding:15px;margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:16px}.udSettings strong,.udSettings small{display:block}.udSettings small{color:var(--muted);font-weight:400}.udSettings .glyph{width:32px;height:32px}.udDetails{margin-top:16px}.udDetails>.overview{margin-top:8px}.udFooter{font-size:11px;color:var(--muted);text-align:center;line-height:1.5;margin:22px 0 0}
+#privateApp .labcard h3{line-height:1.3}#privateApp .switcher{flex-wrap:wrap}#privateApp .editor-actions{flex-wrap:wrap}
+@media(min-width:1200px){.udTiles{grid-template-columns:repeat(3,minmax(0,1fr))}.udTile{min-height:175px}}
+@media(max-width:640px){.udHero{grid-template-columns:70px minmax(0,1fr);gap:10px;padding:15px}.udHeroIcon .glyph{width:64px}.udHeroBody h2{font-size:29px}.udProgressLabel{font-size:11px;flex-wrap:wrap;gap:3px}.udTiles{gap:7px}.udTile{padding:10px 4px;min-height:132px;border-radius:13px;gap:5px}.udTileIcon .glyph{width:30px;height:30px}.udTile strong{font-size:13px}.udTileDesc{font-size:11px}.udTile small{font-size:10px}.udSectionTitle{margin-top:18px}.udSettings{padding:12px}.udDetails{padding:10px}}
+@media(max-width:340px){.udTiles{grid-template-columns:repeat(2,minmax(0,1fr))}.udHero{grid-template-columns:1fr}.udHeroIcon{display:none}}
+@media(hover:hover){.udTile:hover,.udSettings:hover{border-color:#60bcd6;background:#193d50;transform:translateY(-1px)}}
+@media(prefers-reduced-motion:reduce){.udTile:hover,.udSettings:hover{transform:none}}

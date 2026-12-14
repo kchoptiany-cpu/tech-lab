@@ -29,3 +29,6 @@ Live calculations, paired sliders and exact inputs, presets, identical-element q
 
 ## 3.7.4 — 100 V line calculator
 Default single group; per-group count slider 1–500 (500 total), tap power 1–100 W in exact 0.5 W increments in quick mode, live group subtotal and nominal line current. Advanced arbitrary tap list retained. 100 V default; 70.7 V remains optional. Skill Tree removed from planned roadmap at owner request.
+
+## 3.8.1 — Unified Design foundation
+Learning-first responsive dashboard, nine existing module tiles and account settings; prior project and shopping overview retained in collapsible panel. Shared visual tokens and scoped styling; no feature removal or state schema changes. See UNIFIED_DESIGN.md.
