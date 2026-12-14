@@ -18,7 +18,8 @@ const TL_PROJECT_PLANS={
     "tools": [
       "Płytka stykowa i przewody",
       "Multimetr",
-      "Zasilacz z ograniczeniem prądu"
+      "Zasilacz z ograniczeniem prądu",
+      "Zestaw E24 i LED: ilości zestawów, nie pojedynczych elementów"
     ],
     "missing": [],
     "blocks": [
@@ -36,7 +37,16 @@ const TL_PROJECT_PLANS={
     "test": "Porównaj wynik z prawem Ohma; amperomierz wyłącznie szeregowo.",
     "review": false,
     "depends": [],
-    "hours": 1
+    "hours": 1,
+    "lessons": [
+      "1.1",
+      "1.2",
+      "1.3",
+      "1.4"
+    ],
+    "links": [],
+    "starter": "Bez programu. Ćwiczenie: I=(5 V − Vf LED)/330 Ω. Zmierz Vf i prąd.",
+    "starterKind": "Notatka / pseudokod — nie gotowy firmware"
   },
   "plan-1": {
     "title": "regulator LED",
@@ -83,7 +93,19 @@ const TL_PROJECT_PLANS={
     "test": "Płynne sterowanie od zgaszonej do pełnej jasności bez przekroczenia prądu GPIO.",
     "review": false,
     "depends": [],
-    "hours": 2
+    "hours": 2,
+    "lessons": [
+      "1.2",
+      "1.3"
+    ],
+    "links": [
+      [
+        "Arduino ESP32 — PWM / LEDC",
+        "https://docs.espressif.com/projects/arduino-esp32/en/latest/api/ledc.html"
+      ]
+    ],
+    "starter": "// Arduino-ESP32: przed kompilacją wpisz sprawdzone piny.\n// Potencjometr 3,3 V; LED przez rezystor.\n#define PIN_ADC (-1)\n#define PIN_LED (-1)\n#if PIN_ADC < 0 || PIN_LED < 0\n#error \"Ustal GPIO ADC i PWM zgodnie z pinoutem płytki\"\n#endif\nvoid setup() {\n  analogReadResolution(12);\n  pinMode(PIN_LED, OUTPUT);\n}\nvoid loop() {\n  int value = analogRead(PIN_ADC);\n  analogWrite(PIN_LED, map(value, 0, 4095, 0, 255));\n  delay(20);\n}",
+    "starterKind": "Szkic Arduino — wymaga konfiguracji GPIO i kompilacji"
   },
   "plan-2": {
     "title": "hamulec ręczny",
@@ -129,7 +151,13 @@ const TL_PROJECT_PLANS={
     "test": "Pełny zakres osi, powtarzalny powrót i brak zakleszczeń.",
     "review": true,
     "depends": [],
-    "hours": 8
+    "hours": 8,
+    "lessons": [
+      "1.3"
+    ],
+    "links": [],
+    "starter": "Kod nie jest jeszcze wymagany lub zostanie dobrany po weryfikacji architektury. Nie traktuj opisu jako gotowego firmware.",
+    "starterKind": "Notatka / pseudokod — nie gotowy firmware"
   },
   "plan-3": {
     "title": "tester przewodów audio",
@@ -178,7 +206,13 @@ const TL_PROJECT_PLANS={
     "test": "Rozpoznaje poprawny kabel, przerwę, zwarcie i zamianę żył.",
     "review": true,
     "depends": [],
-    "hours": 4
+    "hours": 4,
+    "lessons": [
+      "1.3"
+    ],
+    "links": [],
+    "starter": "Kod nie jest jeszcze wymagany lub zostanie dobrany po weryfikacji architektury. Nie traktuj opisu jako gotowego firmware.",
+    "starterKind": "Notatka / pseudokod — nie gotowy firmware"
   },
   "plan-4": {
     "title": "przełącznik audio",
@@ -214,7 +248,13 @@ const TL_PROJECT_PLANS={
     "test": "Brak zwarcia między źródłami, poprawne oba kanały i brak istotnych zakłóceń.",
     "review": true,
     "depends": [],
-    "hours": 4
+    "hours": 4,
+    "lessons": [
+      "1.3"
+    ],
+    "links": [],
+    "starter": "Kod nie jest jeszcze wymagany lub zostanie dobrany po weryfikacji architektury. Nie traktuj opisu jako gotowego firmware.",
+    "starterKind": "Notatka / pseudokod — nie gotowy firmware"
   },
   "plan-5": {
     "title": "sterownik wentylatora",
@@ -257,7 +297,7 @@ const TL_PROJECT_PLANS={
       "Płytka stykowa"
     ],
     "missing": [
-      "Ochrona przepięciowa dobrana do typu wentylatora"
+      "Ochrona przepięciowa i elementy bramki dobrane do wentylatora (mogą pochodzić z zestawów)"
     ],
     "blocks": [
       "AHT20",
@@ -275,7 +315,19 @@ const TL_PROJECT_PLANS={
     "test": "Wentylator startuje od 30 °C, wyłącza się poniżej 27 °C; stan po awarii czujnika bezpieczny.",
     "review": true,
     "depends": [],
-    "hours": 4
+    "hours": 4,
+    "lessons": [
+      "1.3",
+      "1.4"
+    ],
+    "links": [
+      [
+        "Arduino ESP32 — dokumentacja",
+        "https://docs.espressif.com/projects/arduino-esp32/en/latest/"
+      ]
+    ],
+    "starter": "// Pseudokod — nie wgrywać jako gotowy program.\n// Ustal bezpieczne zachowanie przy awarii czujnika.\nodczytaj_temperaturę()\njeżeli odczyt_nieprawidłowy: ustaw_uzgodniony_stan_awaryjny()\nw_przeciwnym_razie jeżeli T >= 30: wentylator_ON()\nw_przeciwnym_razie jeżeli T <= 27: wentylator_OFF()\nodczekaj_1_s()",
+    "starterKind": "Notatka / pseudokod — nie gotowy firmware"
   },
   "plan-6": {
     "title": "ENV-01",
@@ -311,7 +363,7 @@ const TL_PROJECT_PLANS={
       "ESP32-S3 / I²C",
       "OLED SSD1306"
     ],
-    "wiring": "VCC modułów tylko po weryfikacji 3,3 V, wspólne GND, SDA i SCL wspólne dla czujnika i OLED. Dobierz GPIO według pinoutu zakupionej płytki; sprawdź adresy i podciąganie.",
+    "wiring": "VCC modułów tylko po weryfikacji 3,3 V, wspólne GND, SDA i SCL wspólne dla czujnika i OLED. Dobierz GPIO według pinoutu zakupionej płytki; sprawdź adresy i podciąganie. Adres OLED 0x3C jest założeniem szkicu — potwierdź skanerem; BMP280 0x76/0x77.",
     "steps": [
       "Zweryfikuj pinout i zasilanie",
       "Uruchom skaner I²C",
@@ -323,7 +375,27 @@ const TL_PROJECT_PLANS={
     "test": "Trzy wartości aktualizują się bez błędów; porównanie temperatury z niezależnym termometrem.",
     "review": false,
     "depends": [],
-    "hours": 5
+    "hours": 5,
+    "lessons": [
+      "1.3",
+      "1.4"
+    ],
+    "links": [
+      [
+        "Adafruit AHTX0",
+        "https://github.com/adafruit/Adafruit_AHTX0"
+      ],
+      [
+        "Adafruit BMP280",
+        "https://github.com/adafruit/Adafruit_BMP280_Library"
+      ],
+      [
+        "Adafruit SSD1306",
+        "https://github.com/adafruit/Adafruit_SSD1306"
+      ]
+    ],
+    "starter": "// Arduino-ESP32 + Adafruit AHTX0, BMP280, SSD1306, GFX.\n// Wpisz piny i adresy potwierdzone skanerem I2C.\n#include <Wire.h>\n#include <Adafruit_AHTX0.h>\n#include <Adafruit_BMP280.h>\n#include <Adafruit_GFX.h>\n#include <Adafruit_SSD1306.h>\n#define PIN_SDA (-1)\n#define PIN_SCL (-1)\n#if PIN_SDA < 0 || PIN_SCL < 0\n#error \"Ustal piny SDA/SCL\"\n#endif\nAdafruit_AHTX0 aht;\nAdafruit_BMP280 bmp;\nAdafruit_SSD1306 display(128,64,&Wire,-1);\nvoid setup(){\n Serial.begin(115200);\n Wire.begin(PIN_SDA,PIN_SCL);\n if(!aht.begin() || !(bmp.begin(0x76)||bmp.begin(0x77)) || !display.begin(SSD1306_SWITCHCAPVCC,0x3C)){\n  Serial.println(\"Sprawdź I2C, adresy i zasilanie\"); while(true) delay(1000);\n }\n display.setTextSize(1); display.setTextColor(SSD1306_WHITE);\n}\nvoid loop(){\n sensors_event_t h,t; aht.getEvent(&h,&t);\n display.clearDisplay(); display.setCursor(0,0);\n display.print(\"T: \"); display.print(t.temperature); display.println(\" C\");\n display.print(\"RH: \"); display.print(h.relative_humidity); display.println(\" %\");\n display.print(\"P: \"); display.print(bmp.readPressure()/100.0); display.println(\" hPa\");\n display.display(); delay(2000);\n}",
+    "starterKind": "Szkic Arduino — wymaga konfiguracji GPIO i kompilacji"
   },
   "plan-7": {
     "title": "ENV-02 (później)",
@@ -372,7 +444,13 @@ const TL_PROJECT_PLANS={
     "depends": [
       "plan-6"
     ],
-    "hours": 4
+    "hours": 4,
+    "lessons": [
+      "1.3"
+    ],
+    "links": [],
+    "starter": "Pseudokod: odczyt czujników → dodaj device_id i znacznik czasu → wyślij do lokalnego odbiornika → zapisz błąd lub potwierdzenie → odczekaj; bez haseł w kodzie.",
+    "starterKind": "Notatka / pseudokod — nie gotowy firmware"
   },
   "plan-8": {
     "title": "ENV-03 (później, bezprzewodowy, na baterie, obudowa zewnętrzna)",
@@ -415,10 +493,15 @@ const TL_PROJECT_PLANS={
     "test": "Stabilna transmisja, znany bilans energii, brak kondensacji na elektronice.",
     "review": true,
     "depends": [
-      "plan-6",
-      "plan-7"
+      "plan-6"
     ],
-    "hours": 10
+    "hours": 10,
+    "lessons": [
+      "1.7"
+    ],
+    "links": [],
+    "starter": "Pseudokod: wybudź → pomiar → transmisja z limitem czasu → zapisz status → deep sleep. Najpierw zmierz pobór prądu całej płytki i modułów.",
+    "starterKind": "Notatka / pseudokod — nie gotowy firmware"
   },
   "plan-9": {
     "title": "tester RS-232",
@@ -465,7 +548,18 @@ const TL_PROJECT_PLANS={
     "test": "Poprawna pętla zwrotna i odbiór znanej ramki przy zgodnej konfiguracji.",
     "review": false,
     "depends": [],
-    "hours": 4
+    "hours": 4,
+    "lessons": [
+      "1.3"
+    ],
+    "links": [
+      [
+        "TI MAX3232",
+        "https://www.ti.com/product/MAX3232"
+      ]
+    ],
+    "starter": "// Arduino-ESP32: test UART po stronie TTL przez MAX3232.\n// Nie podłączaj napięć RS-232 do GPIO.\n#define PIN_RX (-1)\n#define PIN_TX (-1)\n#if PIN_RX < 0 || PIN_TX < 0\n#error \"Ustal piny UART i pinout MAX3232\"\n#endif\nHardwareSerial port(1);\nvoid setup(){ Serial.begin(115200); port.begin(9600,SERIAL_8N1,PIN_RX,PIN_TX); }\nvoid loop(){\n while(Serial.available()) port.write(Serial.read());\n while(port.available()) Serial.write(port.read());\n}",
+    "starterKind": "Szkic Arduino — wymaga konfiguracji GPIO i kompilacji"
   },
   "plan-10": {
     "title": "konwerter RS-232–Wi-Fi/Ethernet",
@@ -518,7 +612,22 @@ const TL_PROJECT_PLANS={
     "depends": [
       "plan-9"
     ],
-    "hours": 12
+    "hours": 12,
+    "lessons": [
+      "1.3"
+    ],
+    "links": [
+      [
+        "TI MAX3232",
+        "https://www.ti.com/product/MAX3232"
+      ],
+      [
+        "ESP32 biblioteki",
+        "https://docs.espressif.com/projects/arduino-esp32/en/latest/libraries/index.html"
+      ]
+    ],
+    "starter": "Pseudokod: UART → ograniczony bufor → lokalny TCP; TCP → ograniczony bufor → UART. Obsłuż rozłączenie i timeout. Bez publicznego portu.",
+    "starterKind": "Notatka / pseudokod — nie gotowy firmware"
   },
   "plan-11": {
     "title": "konwerter cyfrowych sygnałów audio (opcjonalny)",
@@ -549,7 +658,13 @@ const TL_PROJECT_PLANS={
     "test": "Odbiornik utrzymuje synchronizację i odtwarza sygnał bez błędów.",
     "review": true,
     "depends": [],
-    "hours": 16
+    "hours": 16,
+    "lessons": [
+      "1.9"
+    ],
+    "links": [],
+    "starter": "Kod nie jest jeszcze wymagany lub zostanie dobrany po weryfikacji architektury. Nie traktuj opisu jako gotowego firmware.",
+    "starterKind": "Notatka / pseudokod — nie gotowy firmware"
   },
   "plan-12": {
     "title": "tester AES/EBU (opcjonalny)",
@@ -585,10 +700,14 @@ const TL_PROJECT_PLANS={
     ],
     "test": "Wykrywa prawidłowy sygnał i utratę synchronizacji, bez deklarowania pomiaru jakości bez kalibracji.",
     "review": true,
-    "depends": [
-      "plan-11"
+    "depends": [],
+    "hours": 16,
+    "lessons": [
+      "1.9"
     ],
-    "hours": 16
+    "links": [],
+    "starter": "Kod nie jest jeszcze wymagany lub zostanie dobrany po weryfikacji architektury. Nie traktuj opisu jako gotowego firmware.",
+    "starterKind": "Notatka / pseudokod — nie gotowy firmware"
   },
   "plan-13": {
     "title": "programowalny panel AV",
@@ -645,7 +764,13 @@ const TL_PROJECT_PLANS={
     "depends": [
       "plan-9"
     ],
-    "hours": 10
+    "hours": 10,
+    "lessons": [
+      "1.3"
+    ],
+    "links": [],
+    "starter": "Pseudokod: odczyt przycisku z debounce → wyszukaj udokumentowaną komendę → wyślij → czekaj na odpowiedź z timeoutem → pokaż status.",
+    "starterKind": "Notatka / pseudokod — nie gotowy firmware"
   },
   "plan-14": {
     "title": "laboratorium sieciowe",
@@ -684,7 +809,11 @@ const TL_PROJECT_PLANS={
     "test": "Hosty w tym samym VLAN komunikują się, w różnych nie bez routingu; dostęp administracyjny zachowany.",
     "review": false,
     "depends": [],
-    "hours": 4
+    "hours": 4,
+    "lessons": [],
+    "links": [],
+    "starter": "Kod nie jest jeszcze wymagany lub zostanie dobrany po weryfikacji architektury. Nie traktuj opisu jako gotowego firmware.",
+    "starterKind": "Notatka / pseudokod — nie gotowy firmware"
   },
   "plan-15": {
     "title": "domowy serwer i automatyka",
@@ -703,7 +832,7 @@ const TL_PROJECT_PLANS={
       "Switch"
     ],
     "missing": [
-      "Nośnik/backup i ewentualny UPS po doborze"
+      "Nośnik kopii zapasowej po doborze; UPS opcjonalny"
     ],
     "blocks": [
       "Urządzenia IoT",
@@ -723,7 +852,11 @@ const TL_PROJECT_PLANS={
     "depends": [
       "plan-14"
     ],
-    "hours": 12
+    "hours": 12,
+    "lessons": [],
+    "links": [],
+    "starter": "Kod nie jest jeszcze wymagany lub zostanie dobrany po weryfikacji architektury. Nie traktuj opisu jako gotowego firmware.",
+    "starterKind": "Notatka / pseudokod — nie gotowy firmware"
   },
   "plan-16": {
     "title": "Stream Deck",
@@ -776,10 +909,12 @@ const TL_PROJECT_PLANS={
     ],
     "test": "Jedno zdarzenie na naciśnięcie; skróty działają na wybranym systemie.",
     "review": true,
-    "depends": [
-      "plan-13"
-    ],
-    "hours": 12
+    "depends": [],
+    "hours": 12,
+    "lessons": [],
+    "links": [],
+    "starter": "Pseudokod: skanuj przyciski → debounce → zdarzenie naciśnięcia → wyślij przypisany raport USB HID → zwolnij klawisze.",
+    "starterKind": "Notatka / pseudokod — nie gotowy firmware"
   },
   "plan-17": {
     "title": "generator 1 kHz",
@@ -829,7 +964,13 @@ const TL_PROJECT_PLANS={
     "test": "1 kHz w ustalonej tolerancji, zmierzony poziom i zniekształcenia; dopiero potem użycie w instalacji.",
     "review": true,
     "depends": [],
-    "hours": 10
+    "hours": 10,
+    "lessons": [
+      "1.9"
+    ],
+    "links": [],
+    "starter": "Kod nie jest jeszcze wymagany lub zostanie dobrany po weryfikacji architektury. Nie traktuj opisu jako gotowego firmware.",
+    "starterKind": "Notatka / pseudokod — nie gotowy firmware"
   },
   "plan-18": {
     "title": "tester rezystancji/impedancji linii głośnikowych",
@@ -873,10 +1014,15 @@ const TL_PROJECT_PLANS={
     ],
     "test": "Wyniki zgodne z ustaloną tolerancją na wzorcach; brak użycia na instalacji przed walidacją.",
     "review": true,
-    "depends": [
-      "plan-17"
+    "depends": [],
+    "hours": 20,
+    "lessons": [
+      "1.3",
+      "1.9"
     ],
-    "hours": 20
+    "links": [],
+    "starter": "Kod nie jest jeszcze wymagany lub zostanie dobrany po weryfikacji architektury. Nie traktuj opisu jako gotowego firmware.",
+    "starterKind": "Notatka / pseudokod — nie gotowy firmware"
   },
   "plan-19": {
     "title": "monitor systemu audio",
@@ -922,7 +1068,11 @@ const TL_PROJECT_PLANS={
       "plan-10",
       "plan-14"
     ],
-    "hours": 12
+    "hours": 12,
+    "lessons": [],
+    "links": [],
+    "starter": "Pseudokod: co N sekund odczytaj status → zlicz kolejne błędy → zmień stan po progu → wyślij pojedynczy alert → potwierdź powrót.",
+    "starterKind": "Notatka / pseudokod — nie gotowy firmware"
   },
   "plan-20": {
     "title": "autorski kontroler AV – projekt końcowy.",
@@ -989,6 +1139,10 @@ const TL_PROJECT_PLANS={
       "plan-13",
       "plan-19"
     ],
-    "hours": 24
+    "hours": 24,
+    "lessons": [],
+    "links": [],
+    "starter": "Pseudokod: stan bezpieczny po starcie → wczytaj konfigurację → obsłuż panel i sieć → kolejka poleceń → potwierdzenie/timeout → log.",
+    "starterKind": "Notatka / pseudokod — nie gotowy firmware"
   }
 };

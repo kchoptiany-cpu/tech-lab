@@ -6,3 +6,11 @@
 - Local state validation and existing optimistic cloud revision checks remain; cross-device concurrency is not a transactional inventory system.
 - Tests: `node --test tests/projects.mjs`. Browser and live authenticated smoke tests remain necessary.
 - Rollback: restore index.html, projects.css and sw.js from prior commit; previous JS retained. Export data before rollback if new fields matter.
+
+## 3.6.1–3.6.4 — curated prototype content
+- 21 pre-existing project IDs: educational scope, estimated hours, difficulty, prerequisites, learning links, functional block diagrams, wiring notes, acceptance criteria, checklist and initial BOM suggestions.
+- First startup fills only blank project fields for planned/cancelled records; no existing description, documentation, checklist, BOM or status is replaced. Never changes purchases, stock receipt flags or moves. No automatic purchase creation. Existing active/done records remain unchanged; templates are visible by ID.
+- Catalogue IDs are resolved against the current edited catalogue at runtime; units follow packOf. Quantities are per prototype, not cumulative purchases; packs and reusable modules can be returned. Price is an estimate based on catalogue data, not a quotation.
+- Advanced or unmatched plans require explicit review with links to BOM, note and BOM signature. An unreviewed plan cannot start through the standard project start gate, even with full stock. Changing BOM composition/quantity invalidates the approval. Review is a user confirmation, not automated electrical certification.
+- Block diagrams and wiring notes are not PCB or validated wiring diagrams. Three Arduino starter sketches require board pinout and compilation; other code is pseudocode/not yet required. No claim of bench validation.
+- Existing sync mechanism persists seeded content through normal session; no direct database write or schema migration.
