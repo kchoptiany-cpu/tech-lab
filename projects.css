@@ -39,3 +39,6 @@ dialog.materialCheck{width:min(94vw,540px);max-height:88dvh;overflow:auto;backgr
 .checkRows small{width:100%}
 .checkRows span.complete{color:var(--accent)}
 .materialCheck [role=status]{color:var(--accent)}
+
+/* Project Lab 3.6 */
+.project36{margin-bottom:14px;min-width:0}.project36 textarea{width:100%;box-sizing:border-box;resize:vertical}.project36 progress{width:100%}.projectStep,.projectMove{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line,#374151)}.projectStep label{display:flex;align-items:center;gap:10px;overflow-wrap:anywhere;min-width:0}.projectStep input{width:auto;flex-shrink:0}.projectMove{align-items:flex-start;flex-wrap:wrap;overflow-wrap:anywhere}.projectMove span{font-size:.85em;opacity:.8}.project36 textarea[name=code]{font-family:ui-monospace,monospace}
