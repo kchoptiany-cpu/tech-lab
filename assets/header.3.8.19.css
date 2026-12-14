@@ -1,0 +1,10 @@
+/* 3.8.19: explicit placement, no implicit grid column for status */
+#privateApp .topbar{display:grid!important;grid-template-columns:minmax(0,1fr) 44px auto 44px!important;align-items:center!important;gap:8px!important}
+#privateApp .topbar .tlHeaderIdentity{grid-column:1;grid-row:1;min-width:0!important;overflow:hidden}
+#privateApp .topbar #quickHome{grid-column:2;grid-row:1}
+#privateApp .topbar #quickAdd{grid-column:3;grid-row:1}
+#privateApp .topbar #profile{grid-column:4;grid-row:1;width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;min-height:44px!important;max-height:44px!important;aspect-ratio:1!important;justify-self:center!important;overflow:hidden!important;border-radius:50%!important;padding:0!important;position:relative!important}
+#privateApp .topbar #profile img.tlTopAvatar{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;max-width:100%!important;max-height:100%!important;border-radius:50%!important}
+#privateApp .topbar #syncStatus{grid-column:1/-1!important;grid-row:2!important}
+#privateApp .topbar #syncStatus[data-level=ok]{position:absolute!important;clip-path:inset(50%)!important;width:1px!important;height:1px!important;overflow:hidden!important}
+@media(max-width:900px){#privateApp .topbar{grid-template-columns:40px minmax(0,1fr) 40px 40px 40px!important;gap:6px!important;padding-inline:10px!important}#privateApp .topbar #menuToggle{grid-column:1;grid-row:1}#privateApp .topbar .tlHeaderIdentity{grid-column:2}#privateApp .topbar #quickHome{grid-column:3}#privateApp .topbar #quickAdd{grid-column:4}#privateApp .topbar #profile{grid-column:5;width:40px!important;min-width:40px!important;max-width:40px!important;height:40px!important;min-height:40px!important;max-height:40px!important}#privateApp .topbar #quickAdd span{display:none!important}#privateApp .topbar .tlHeaderBrand{font-size:clamp(13px,4.2vw,20px)!important;letter-spacing:0!important;white-space:nowrap!important}}
