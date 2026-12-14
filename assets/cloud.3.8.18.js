@@ -196,9 +196,9 @@ document.getElementById('syncUseCloud').onclick=async()=>{
  if(!confirm('Czy pobrano kopie niezapisanych zmian? Wybranie wersji chmury odrzuci lokalną kolejkę tego konta na tym urządzeniu, także kolejki innych otwartych kart.'))return;
  busy=true;
  try{
-  const observed=TLSync.entries(localStorage,prefix()),rows=await currentRows(await token());
+  const localBefore=pending,observed=TLSync.entries(localStorage,prefix()),rows=await currentRows(await token());
   if(!rows?.[0])throw Error('Brak wersji chmury.');
-  if(!remoteReady())throw Error('Zakończ edycję lub naukę przed przywróceniem.');
+  if(pending!==localBefore||!remoteReady())throw Error('Wykryto nową zmianę. Zakończ edycję lub naukę przed przywróceniem.');
   TLSync.removeUnchanged(localStorage,observed);sources=[];pending=null;blocked=false;conflictGroups=[];revision=rows[0].revision;baseline=JSON.stringify(rows[0].payload);updateConfirmed(rows[0]);persistOutbox();applyRemote(JSON.parse(baseline));setStatus('Przywrócono wersję chmury');
  }catch(e){setStatus('Nie udało się rozwiązać konfliktu: '+e.message)}finally{busy=false}
 };
