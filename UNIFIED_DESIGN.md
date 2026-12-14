@@ -13,3 +13,6 @@ Existing PWA, approved TL logo, Supabase state, authentication/2FA, purchasing/r
 
 ## Acceptance
 Every visible action opens existing functionality. No schema or private-data changes. Use live app counts, not mockup values. Retain prior controls and support narrow screens, keyboard focus, reduced motion. Version assets to avoid stale cache. Before publishing each stage, test syntax and functional regressions, confirm Pages deployment separately. Visual validation requires an actual browser.
+
+## Consolidated release 3.8.6
+Stages 3.8.2–3.8.5 are combined to limit release overhead. Design and simulated functional checks are included; actual iPhone/desktop visual verification is an outstanding acceptance step, not claimed complete.

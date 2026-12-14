@@ -32,3 +32,6 @@ Default single group; per-group count slider 1–500 (500 total), tap power 1–
 
 ## 3.8.1 — Unified Design foundation
 Learning-first responsive dashboard, nine existing module tiles and account settings; prior project and shopping overview retained in collapsible panel. Shared visual tokens and scoped styling; no feature removal or state schema changes. See UNIFIED_DESIGN.md.
+
+## 3.8.6 — Unified Design consolidated release
+Stages 3.8.2–3.8.5 delivered in a single release: module headers and live counters, record status chips, purchase status, inventory summary, Academy sector cards, Toolkit icons/results and shared forms/settings. Existing data and event paths retained. 3.8.6 regression tested in simulated DOM; actual browser/owner visual acceptance remains pending.
