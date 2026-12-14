@@ -18,7 +18,7 @@ async function run(){
   try{
    const product={id:101,name:'Moduł ESP32 z portem USB-C',shop:'Botland',price:39.99,qty:2,total:79.98,net:32.51,cat:'Elektronika',stockEligible:true,list:'v9'}
    const projects=['Stacja pogodowa ESP32','Miernik parametrów audio','Organizacja warsztatu','Sieć domowa'].map((title,i)=>({title,id:'p'+i,status:i<2?'W trakcie':'Planowany'}))
-   const state={done:{101:true},received:{101:true},lab:{progress:{'1.1':{status:'W trakcie nauki'}},sessions:[{minutes:80}]}}
+   const state={done:{101:true},received:{101:true},lab:{stock:{receipts:{101:{key:'moduł esp32 z portem usb-c|szt./zest.',name:product.name,unit:'szt./zest.',qty:2,cost:39.99}},manual:{},moves:[],bom:{},meta:{}},progress:{'1.1':{status:'W trakcie nauki'}},sessions:[{minutes:80}]}}
    startTechLab(state,()=>{},[product,{...product,id:102,name:'Zestaw przewodów połączeniowych',total:2460.50}],projects,{canMentor:()=>true})
    const wide=[]
    const measure=name=>{if(document.documentElement.scrollWidth>innerWidth+1)wide.push(name)}
@@ -33,6 +33,39 @@ async function run(){
      if(name==='shopping'){click('.filterPanel summary');click('.productInfo summary');measure('filtry');click('#addProduct');if(!q('#productEditor').open)throw Error('produkt');q('#productEditor').close()}
      if(name==='inventory'){click('[data-stockview="grid"]');click('.operations summary');measure('stockGrid')}
      if(name==='projects'){click('[data-editrecord="1"]');if(!q('#entryDialog').open)throw Error('edycja');q('#entryDialog').close()}
+     if(name==='projects'){
+       click('[data-bom="1"]')
+       const form=q('#bomAdd')
+       form.elements.key.value='moduł esp32 z portem usb-c|szt./zest.'
+       form.elements.qty.value=2
+       form.requestSubmit()
+       measure('project')
+       const move=(action,qty)=>{
+         const f=q('[data-stockmove]')
+         if(!f)throw Error('brak ruchu '+action)
+         f.elements.action.value=action
+         f.elements.action.dispatchEvent(new Event('change',{bubbles:true}))
+         f.elements.qty.value=qty
+         f.requestSubmit()
+       }
+       move('reserve',2)
+       move('use',1)
+       const wf=q('#wireForm')
+       wf.elements.a.value='ESP32'
+       wf.elements.signal.value='SDA'
+       wf.elements.b.value='Sensor'
+       wf.requestSubmit()
+       if(!q('.wire'))throw Error('schemat')
+       window.confirm=()=>true
+       click('.projectDetail [data-cancelproject]')
+       if(state.lab.records.projects[1].status!=='Anulowany')throw Error('anulowanie')
+       click('[data-bom="1"]')
+       if(!q('.wire')||q('[data-stockmove] select').value!=='return')throw Error('zwrot')
+       move('return',1)
+       if(state.lab.stock.moves.map(x=>x.type).join()!=='reserve,release,use,release,return')throw Error('ruchy')
+       click('[data-bomback]')
+       click('[data-resume="1"]')
+     }
      if(name==='academy'&&document.querySelectorAll('[data-ai]').length!==141)throw Error('lekcje')
    }
    click('#quickAdd');click('[data-create="ideas"]')

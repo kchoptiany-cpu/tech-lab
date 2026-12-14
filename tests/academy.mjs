@@ -11,15 +11,15 @@ function setup(owner=true,initial={}){
   const document={getElementById:id=>nodes[id]??=node(),querySelectorAll:()=>[],querySelector:()=>null,
     createElement:()=>({...node(),content:{firstElementChild:node()}}),
     addEventListener:(k,fn)=>(events[k]??=[]).push(fn)}
-  const ctx=vm.createContext({document,window:{scrollTo(){}},Option:class{},console,Intl,alert(msg){throw Error(msg)}})
-  for(const path of ['mentor.js','assets/workshop.3.5.2.js'])vm.runInContext(load(path),ctx,{filename:path})
+  const ctx=vm.createContext({document,URL,confirm:()=>true,FormData:class{constructor(f){return Object.entries(f.values)}},window:{scrollTo(){}},Option:class{},console,Intl,alert(msg){throw Error(msg)}})
+  for(const path of ['mentor.js','assets/workshop.3.5.3.js'])vm.runInContext(load(path),ctx,{filename:path})
   const apply=ctx.startTechLab(initial,s=>saved=JSON.parse(s),[],[],{canMentor:()=>owner})
   async function click(dataset,input='',mode='lesson'){
     const box={dataset:{ai:'1.1'},replaceWith(){},querySelector:s=>({value:s==='select'?mode:input})}
     const button={dataset,closest:s=>s==='[data-ai]'?box:null}
     for(const fn of events.click)await fn({target:{closest:s=>s==='button'?button:null,dataset}})
   }
-  return {click,apply,home:()=>nodes.labHome.innerHTML,state:()=>saved,html:()=>nodes.labOther.innerHTML}
+  return {click,apply,async submit(id,values,dataset={}){for(const fn of events.submit)await fn({target:{id,values,dataset,isConnected:true},preventDefault(){}})},home:()=>nodes.labHome.innerHTML,state:()=>saved,html:()=>nodes.labOther.innerHTML}
 }
 test('141 tematów i blokada panelu w UI',async()=>{
   for(const owner of [true,false]){
@@ -72,14 +72,14 @@ test('pulpit i wszystkie moduły bez zmiany zapisanych danych',async()=>{
    await a.click({labnav})
    if(labnav==='projects'){
      assert.match(a.html(),/class="kanban"/)
-     assert.match(a.html(),/data-bom="1">Materiały/)
+     assert.match(a.html(),/data-bom="1">Szczegóły/)
    }
    if(labnav==='inventory')assert.match(a.html(),/data-stockview="grid"/)
  }
  assert.equal(JSON.stringify(a.state()),before)
 })
 const clockEnv=vm.createContext({})
-vm.runInContext(load('assets/workshop.3.5.2.js'),clockEnv)
+vm.runInContext(load('assets/workshop.3.5.3.js'),clockEnv)
 test('pomiar przerywa bezczynność, pauza nie dubluje zapisu, kolejna lekcja ma osobny czas',()=>{
  let time=0
  const rows=[]
@@ -108,4 +108,29 @@ test('historia pomija noc, otwartą sesję oraz powtórne dodanie ręcznie zarej
  l.sessions.push({minutes:3,date:'2026-12-12'},{ms:2500,source:'timer',date:'2026-12-15'})
  assert.equal(clockEnv.studyStats(l).total,182500)
  assert.equal(clockEnv.studyStats(l).estimate,0)
+})
+test('projekt, schemat, multimedia, częściowe wydanie, anulowanie, zwrot i wznowienie',async()=>{
+ const key='czujnik|szt.',stock={manual:{x:{key,name:'Czujnik',unit:'szt.',qty:2,cost:10}},receipts:{},moves:[],bom:{},meta:{}}
+ const a=setup(true,{lab:{records:{projects:[{id:'p',title:'Stacja',status:'Planowany'}]},stock}})
+ await a.click({labnav:'projects'})
+ await a.click({bom:'0'})
+ await a.submit('wireForm',{a:'A',signal:'SDA',b:'B'})
+ await a.submit('mediaForm',{caption:'Instrukcja',kind:'link',url:'https://example.org/doc',pic:{size:0}})
+ await a.submit('bomAdd',{key,qty:2})
+ const move=(action,qty)=>a.submit('',{action,qty},{stockmove:key})
+ await move('reserve',2)
+ await move('use',1)
+ assert.match(a.html(),/SDA/)
+ assert.match(a.html(),/Instrukcja/)
+ assert.match(a.html(),/10,00/)
+ await assert.rejects(move('use',2))
+ await a.click({cancelproject:'0'})
+ assert.equal(a.state().lab.records.projects[0].status,'Anulowany')
+ await a.click({bom:'0'})
+ assert.doesNotMatch(a.html(),/Pobierz z magazynu/)
+ await move('return',1)
+ assert.equal(a.state().lab.stock.moves.map(x=>x.type).join(),'reserve,release,use,release,return')
+ await a.click({bomback:''})
+ await a.click({resume:'0'})
+ assert.equal(a.state().lab.records.projects[0].status,'W trakcie')
 })

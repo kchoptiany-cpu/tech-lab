@@ -1,0 +1,28 @@
+.projectDetail{overflow-wrap:anywhere}
+.projectHero,.circuit{background:radial-gradient(ellipse at top right,#18414355,transparent 70%),var(--panel)}
+.projectHero small,.partInfo strong,.wire span{color:var(--accent)}
+.projectHero progress{display:block;width:100%;height:9px;accent-color:var(--accent);margin-top:14px}
+.projectGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.projectGrid>div,.projectDetail .labform>*,.partInfo>div{min-width:0}
+.projectDetail .labform{display:grid;grid-template-columns:1fr;gap:12px;margin:12px 0}
+.projectDetail :is(select,input){width:100%;max-width:100%;min-width:0}
+.wire,.movement,.partInfo,.tlGallery>div{display:flex;gap:10px;align-items:center;margin:10px 0}
+.wire{gap:0;background:radial-gradient(#344351 1px,transparent 1px) 0 0/10px 10px;padding:12px 0}
+.wire strong{width:30%;font-size:13px;border:1px solid #456766;border-radius:8px;padding:8px;background:#102426;text-align:center}
+.wire span{flex:1;text-align:center;font:12px monospace;border-bottom:2px solid currentColor;padding-bottom:4px;min-width:0}
+.wire button{margin-left:6px;padding:6px}
+.projectDetail summary{cursor:pointer;color:var(--accent);padding:10px 0}
+.partInfo img,.partInfo svg{width:60px;height:60px;object-fit:contain;flex:none;border-radius:9px;color:var(--accent)}
+.partInfo p{margin:4px 0;color:var(--muted)}
+.partInfo .short{color:#ffc081}
+.movement{flex-wrap:wrap}
+.movement select{flex:2 1 175px}
+.movement input{flex:1 1 72px}
+.tlGallery img{display:block;max-height:230px;width:100%;object-fit:contain;margin-bottom:8px}
+.tlGallery button:first-child{min-width:0;flex:1}
+.tlGallery a{color:var(--accent);flex:1}
+#tlViewer{width:94vw;max-width:1200px;background:var(--panel);color:inherit;border:1px solid var(--line);border-radius:16px}
+#tlViewer>div{overflow:auto;max-height:72dvh;margin-top:12px}
+#tlViewer img{width:100%;max-height:70dvh;object-fit:contain}
+#tlViewer img.large{width:220%;max-width:none;max-height:none}
+@media(max-width:1100px){.projectGrid{display:block}}
