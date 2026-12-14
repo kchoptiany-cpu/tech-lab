@@ -38,3 +38,6 @@ Stages 3.8.2–3.8.5 delivered in a single release: module headers and live coun
 
 ## 3.8.9 — Expanded toolkit, references, diagnostics
 22 new calculators (34 total), category/search navigation, seven reference cards with local diagrams, six diagnostic checklists with session state and explicit save to existing knowledge records. Existing database schema and AI integration unchanged. Pinout cards are generic signal references, not verified board-specific pinouts. Diagrams are educational.
+
+## 3.8.10 — Profile identity
+OWNER label and full name separated from email. Optional 192×192 JPEG avatar generated locally, persisted in existing private revision-protected lab state, with removal and topbar preview. No original photo or new public storage; previous private revision backups may retain earlier avatars until rotated. No auth role or policy change.
