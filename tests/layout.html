@@ -55,6 +55,11 @@ async function run(){
        wf.elements.signal.value='SDA'
        wf.elements.b.value='Sensor'
        wf.requestSubmit()
+       const media=q('#mediaForm')
+       media.elements.caption.value='Film'
+       media.elements.url.value='https://example.org/video'
+       media.requestSubmit()
+       if(!q('.tlGallery a'))throw Error('galeria')
        if(!q('.wire'))throw Error('schemat')
        window.confirm=()=>true
        click('.projectDetail [data-cancelproject]')
@@ -90,7 +95,7 @@ async function run(){
  report.textContent=''
  for(const width of [390,1280,320,768,1024]){
    const f=document.createElement('iframe')
-   f.sandbox='allow-scripts'
+   f.sandbox='allow-scripts allow-forms'
    f.inert=true
    f.width=width;f.height=900
    // Run one window at a time. Opening another modal can blur the clock being tested.
