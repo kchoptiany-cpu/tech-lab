@@ -39,6 +39,7 @@ async function run(){
    if(!q('#entryDialog').open)throw Error('dodaj')
    q('#entryDialog').close()
    click('#labNav [data-labnav="home"]')
+   await new Promise(resolve=>setTimeout(resolve,200))
    click('[data-nextlesson]')
    if(!q('[data-clock]').textContent.includes('pomiar trwa'))throw Error('opóźniony start')
    await new Promise(resolve=>setTimeout(resolve,1500))
@@ -59,12 +60,18 @@ async function run(){
    f.sandbox='allow-scripts'
    f.inert=true
    f.width=width;f.height=900
-   addEventListener('message',e=>{
+   // Run one window at a time. Opening another modal can blur the clock being tested.
+   await new Promise(done=>{
+   const receive=e=>{
      if(e.source!==f.contentWindow||!e.data?.result)return
      report.textContent+=width+' px · '+e.data.result+'\n'
-   })
+     removeEventListener('message',receive)
+     done()
+   }
+   addEventListener('message',receive)
    f.srcdoc=body
    document.body.append(f)
+   })
  }
 }
 run().catch(e=>document.getElementById('result').textContent=e.message)
