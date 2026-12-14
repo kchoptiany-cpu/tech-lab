@@ -23,3 +23,6 @@ All 21 plans have explicit references to real curriculum IDs. Separate theory/pr
 
 ## 3.7.1 — Calculator audit
 Fixed five-band resistor mode, exact safe-integer formatting for large IPv4 host counts, strict decimal parsing, non-finite results, zero-load PoE ports and invalid negative receiver voltage model. Added dynamic Ohm labels, hidden unused resistor band, current/power units, results section, reset and mobile input layout. All formulas retain educational limits. No database changes.
+
+## 3.7.3 — Interactive Toolkit
+Live calculations, paired sliders and exact inputs, presets, identical-element quick modes, balanced series-parallel loudspeaker branches, grouped 100 V taps, individual PoE port loads, resistor band visualization and simplified circuit diagrams. Advanced lists remain supported. Slider ranges are convenience only; validation remains in the audited calculation engine. No database or AI changes.
