@@ -1,0 +1,25 @@
+
+/* Header 3.8.12 — fixed controls, responsive brand and avatar */
+#privateApp .topbar{display:grid;grid-template-columns:minmax(0,1fr) 44px auto 44px;align-items:center;gap:8px;box-sizing:border-box}
+#privateApp .topbar .tlHeaderIdentity{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px;overflow:hidden}
+#privateApp .topbar .tlHeaderBrand{display:block;font-size:21px;font-weight:800;letter-spacing:.045em;line-height:1.15;white-space:nowrap;margin:0;max-width:none;color:#eff7ff}
+.tlHeaderBrand span{color:var(--accent)}
+#privateApp .topbar #pageTitle{display:block;font-size:11px;line-height:1.25;color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#privateApp .topbar #quickHome,#privateApp .topbar #profile,#privateApp .topbar #menuToggle{width:44px;min-width:44px;max-width:44px;height:44px;min-height:44px;max-height:44px;box-sizing:border-box;padding:0;margin:0;flex:none;justify-self:center}
+#privateApp .topbar #profile{border-radius:50%;overflow:hidden;position:relative;display:grid;place-items:center}
+#privateApp .topbar #profile .tlTopAvatar{display:block;position:absolute;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:cover;border-radius:50%;margin:0}
+#privateApp .topbar #profile.hasAvatar svg{display:none}
+#privateApp .topbar #profile:not(.hasAvatar) svg{width:22px;height:22px}
+#privateApp .topbar #quickHome{color:#a6eaff}
+#privateApp .topbar #quickHome[aria-current=page]{background:#173847;border-color:#36809b;color:#a1edff}
+#privateApp .topbar #quickAdd{min-width:44px;min-height:44px;height:44px;box-sizing:border-box;justify-self:end}
+#privateApp .topbar #syncStatus{grid-column:1/-1;max-width:none;margin:0;font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+#privateApp .topbar #syncStatus[data-level=ok]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#privateApp .topbar #syncStatus:before{content:none}
+@media(min-width:901px){#privateApp .topbar #menuToggle{display:none}}
+@media(max-width:900px){#privateApp .topbar{grid-template-columns:44px minmax(0,1fr) 44px auto 44px}}
+@media(max-width:640px){#privateApp .topbar{grid-template-columns:40px minmax(0,1fr) 40px 40px 40px;gap:6px;padding-inline:12px}
+#privateApp .topbar #quickHome,#privateApp .topbar #profile,#privateApp .topbar #quickAdd,#privateApp .topbar #menuToggle{width:40px;min-width:40px;max-width:40px;height:40px;min-height:40px;max-height:40px;padding:0}
+#privateApp .topbar .tlHeaderBrand{font-size:clamp(16px,4.7vw,20px);letter-spacing:.025em}
+#privateApp .topbar #quickAdd span{display:none}}
+@media(max-width:340px){#privateApp .topbar{gap:4px;padding-inline:8px}.tlHeaderBrand{letter-spacing:0!important}}

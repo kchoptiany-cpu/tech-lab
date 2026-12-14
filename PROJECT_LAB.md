@@ -41,3 +41,6 @@ Stages 3.8.2–3.8.5 delivered in a single release: module headers and live coun
 
 ## 3.8.10 — Profile identity
 OWNER label and full name separated from email. Optional 192×192 JPEG avatar generated locally, persisted in existing private revision-protected lab state, with removal and topbar preview. No original photo or new public storage; previous private revision backups may retain earlier avatars until rotated. No auth role or policy change.
+
+## 3.8.12 — Mobile header repair
+Fixed-size grid controls, permanent TECH LAB brand, secondary section title, square 40 px mobile avatar with object-fit cover, synchronization success moved out of visual header while warnings remain visible and profile retains status. Existing navigation, quick add and profile handlers preserved. No state changes.
