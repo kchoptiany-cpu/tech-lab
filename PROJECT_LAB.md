@@ -17,3 +17,6 @@
 
 ## 3.6.5 — Academy bridge
 All 21 plans have explicit references to real curriculum IDs. Separate theory/practice readiness based on saved lesson status, next lesson suggestions and bidirectional navigation. Optional selected-project context for manual Gemini prompts, bounded to 1600 characters; no automatic API calls, account IDs, raw notes or code. User supplies measurements/errors in question. Evidence requires a checked project step, linked lesson, explicit confirmation and concrete report; never downgrades a higher competence status. No academic gate on project start, no schema migration.
+
+## 3.7.0 — Engineering Toolkit
+12 local calculators; catalogue/stock-linked component library with editable notes; eight reference cards linked to Academy. No automatic purchases, API calls or database migration. Calculator inputs are local session data; component notes use existing state synchronization. Datasheet references are illustrative and must be checked against actual hardware. Calculations are educational estimates, not installation certification.
