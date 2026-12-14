@@ -1,0 +1,67 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import vm from 'node:vm'
+import fs from 'node:fs'
+import {generate} from '../server/gemini.mjs'
+const load=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8')
+function setup(owner=true,initial={}){
+  const events={},nodes={}
+  let saved
+  const node=()=>({value:'',elements:new Proxy({},{get:()=>node()}),style:{},classList:{toggle(){},add(){},remove(){}},addEventListener(){},replaceChildren(){},querySelectorAll:()=>[],appendChild(){},scrollIntoView(){}})
+  const document={getElementById:id=>nodes[id]??=node(),querySelectorAll:()=>[],querySelector:()=>null,
+    createElement:()=>({...node(),content:{firstElementChild:node()}}),
+    addEventListener:(k,fn)=>(events[k]??=[]).push(fn)}
+  const ctx=vm.createContext({document,window:{scrollTo(){}},Option:class{},console,Intl,alert(msg){throw Error(msg)}})
+  for(const path of ['mentor.js','assets/workshop.3.4.10-mentor.js'])vm.runInContext(load(path),ctx,{filename:path})
+  const apply=ctx.startTechLab(initial,s=>saved=JSON.parse(s),[],[],{canMentor:()=>owner})
+  async function click(dataset,input='',mode='lesson'){
+    const box={dataset:{ai:'1.1'},replaceWith(){},querySelector:s=>({value:s==='select'?mode:input})}
+    const button={dataset,closest:s=>s==='[data-ai]'?box:null}
+    for(const fn of events.click)await fn({target:{closest:s=>s==='button'?button:null,dataset}})
+  }
+  return {click,apply,state:()=>saved,html:()=>nodes.labOther.innerHTML}
+}
+test('141 tematów i blokada panelu w UI',async()=>{
+  for(const owner of [true,false]){
+    const a=setup(owner)
+    await a.click({labnav:'academy'})
+    assert.equal(a.html().split('data-ai=').length-1,owner?141:0)
+    assert.equal(a.html().split('data-lesson=').length-1,141)
+  }
+})
+test('przygotowanie, wznowienie, zapis jako tekst, zamknięcie bez nadania kompetencji',async()=>{
+  const a=setup()
+  await a.click({mentor:'prepare'},'5 V')
+  const s=a.state()
+  assert.match(s.lab.mentor['1.1'].pending.prompt,/5 V/)
+  const b=setup(true,s)
+  await b.click({labnav:'academy'})
+  assert.match(b.html(),/Kopiuj do Gemini/)
+  await b.click({mentor:'save'},'  ')
+  assert.equal(b.state().lab.mentor['1.1'].turns.length,0)
+  await b.click({mentor:'save'},'<script>test</script>')
+  await b.click({mentor:'save'},'powtórka')
+  await b.click({labnav:'academy'})
+  assert.match(b.html(),/&lt;script&gt;/)
+  await b.click({mentor:'prepare'},'','finish')
+  await b.click({mentor:'save'},'Wynik')
+  const l=b.state().lab
+  assert.equal(l.mentor['1.1'].turns.length,2)
+  assert.equal(l.mentor['1.1'].closed,true)
+  assert.equal(l.progress['1.1'].status,'W trakcie nauki')
+})
+test('adapter wyłączony domyślnie, odmowa dostępu i brak ponowień',async()=>{
+  let calls=0
+  const auth={active:true,access:true,role:'owner',aal:'aal2',id:'mock'}
+  const p={key:'mock',authorize:async()=>auth,reserve:async q=>{assert.equal(q.minute,12);assert.equal(q.day,450);return 'ok'},prompt:'test',send:async()=>{calls++;return {status:429}}}
+  assert.equal((await generate(p)).status,503)
+  p.enabled=true
+  for(const change of [{aal:'aal1'},{role:'user'},{active:false},{access:false}]){
+    assert.equal((await generate({...p,authorize:async()=>({...auth,...change})})).status,403)
+  }
+  for(const [result,code] of [['duplicate',409],['minute',429],['day',429]])assert.equal((await generate({...p,reserve:async()=>result})).status,code)
+  assert.equal(calls,0)
+  assert.equal((await generate(p)).status,429)
+  assert.equal(calls,1)
+  assert.equal((await generate({...p,send:async()=>Response.json({candidates:[{finishReason:'STOP',content:{parts:[{text:'OK'}]}}]})})).reply,'OK')
+})

@@ -1,0 +1,10 @@
+#authGate h1,header h1{letter-spacing:.045em}
+#authGate h1{display:flex;align-items:center;gap:12px}
+.tl-accent,.mentor small{color:#27dcd1}
+.mentor{border-left:3px solid #27dcd1}
+.mentor pre,.mentor p{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.55}
+.mentor pre{background:#101419;padding:12px;border-radius:10px;max-height:24rem;overflow:auto}
+.mentor a{color:#69e0bd;display:inline-block;padding:10px 0}
+.mentor textarea{min-height:6rem}
+.mentor button{margin:4px 4px 4px 0}
+.mentor [role=status]{color:#ffe0a6}

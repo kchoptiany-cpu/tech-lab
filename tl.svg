@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220">
+<rect width="220" height="220" rx="38" fill="#0b1018"/>
+<g fill="#0b1018" stroke="#00e2da" stroke-width="4"><g id="pins">
+<path d="M90 64V41M110 64V28M130 64V41M64 96H40L34 90M64 110H20M64 126H34"/>
+<circle cx="90" cy="41" r="5"/><circle cx="110" cy="28" r="5"/><circle cx="130" cy="41" r="5"/><circle cx="34" cy="90" r="5"/><circle cx="20" cy="110" r="5"/><circle cx="34" cy="126" r="5"/></g>
+<use href="#pins" transform="rotate(180 110 110)"/></g>
+<path d="M75 65H145L158 78V142L145 155H75L62 142V78Z" fill="#0b1018" stroke="#e0e4ea" stroke-width="5" stroke-linejoin="round"/>
+<path fill="#e0e4ea" d="M75 83H135L127 95H104V128L92 138V95H72Z"/>
+<path fill="#00e2da" d="M112 101H124V126H148L145 138H112Z"/></svg>
