@@ -26,3 +26,6 @@ Fixed five-band resistor mode, exact safe-integer formatting for large IPv4 host
 
 ## 3.7.3 — Interactive Toolkit
 Live calculations, paired sliders and exact inputs, presets, identical-element quick modes, balanced series-parallel loudspeaker branches, grouped 100 V taps, individual PoE port loads, resistor band visualization and simplified circuit diagrams. Advanced lists remain supported. Slider ranges are convenience only; validation remains in the audited calculation engine. No database or AI changes.
+
+## 3.7.4 — 100 V line calculator
+Default single group; per-group count slider 1–500 (500 total), tap power 1–100 W in exact 0.5 W increments in quick mode, live group subtotal and nominal line current. Advanced arbitrary tap list retained. 100 V default; 70.7 V remains optional. Skill Tree removed from planned roadmap at owner request.
