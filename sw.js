@@ -1,4 +1,4 @@
-const CACHE='tech-lab-v3.6.4';
+const CACHE='tech-lab-v3.6.5';
 self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('tech-lab-'))await caches.delete(k);await self.clients.claim();})()));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==self.location.origin)return;if(e.request.mode==='navigate'||new URL(e.request.url).pathname.endsWith('/index.html'))e.respondWith(fetch(e.request,{cache:'no-store'}).catch(()=>new Response('<!doctype html><html lang="pl"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TECH LAB</title><body style="background:#101419;color:white;font:16px system-ui;padding:24px"><h1>TECH LAB</h1><p>Brak połączenia. Połącz się z internetem, aby bezpiecznie zalogować się do aktualnej wersji.</p><button onclick="location.reload()">Spróbuj ponownie</button></body></html>',{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}})));});

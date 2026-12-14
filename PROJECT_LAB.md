@@ -14,3 +14,6 @@
 - Advanced or unmatched plans require explicit review with links to BOM, note and BOM signature. An unreviewed plan cannot start through the standard project start gate, even with full stock. Changing BOM composition/quantity invalidates the approval. Review is a user confirmation, not automated electrical certification.
 - Block diagrams and wiring notes are not PCB or validated wiring diagrams. Three Arduino starter sketches require board pinout and compilation; other code is pseudocode/not yet required. No claim of bench validation.
 - Existing sync mechanism persists seeded content through normal session; no direct database write or schema migration.
+
+## 3.6.5 — Academy bridge
+All 21 plans have explicit references to real curriculum IDs. Separate theory/practice readiness based on saved lesson status, next lesson suggestions and bidirectional navigation. Optional selected-project context for manual Gemini prompts, bounded to 1600 characters; no automatic API calls, account IDs, raw notes or code. User supplies measurements/errors in question. Evidence requires a checked project step, linked lesson, explicit confirmation and concrete report; never downgrades a higher competence status. No academic gate on project start, no schema migration.
