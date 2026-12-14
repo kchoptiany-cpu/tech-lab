@@ -26,3 +26,16 @@
 #tlViewer img{width:100%;max-height:70dvh;object-fit:contain}
 #tlViewer img.large{width:220%;max-width:none;max-height:none}
 @media(max-width:1100px){.projectGrid{display:block}}
+.materialBadge{font-size:13px;font-weight:600;display:block;margin:6px 0;color:var(--muted);white-space:normal}
+.materialBadge:before{content:'●';margin-right:6px}
+.materialBadge.full{color:var(--accent)}
+.materialBadge.partial{color:#ffcb78}
+.materialBadge.none,.checkRows span{color:#ff918a}
+dialog.materialCheck{width:min(94vw,540px);max-height:88dvh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;color:inherit;padding:clamp(14px,4vw,25px);overflow-wrap:anywhere}
+.materialCheck::backdrop{background:#050a12bb}
+.materialCheck h2{margin-top:0}
+.materialCheck button{margin:5px 0;width:100%;white-space:normal}
+.checkRows section{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;padding:12px 0;border-top:1px solid var(--line)}
+.checkRows small{width:100%}
+.checkRows span.complete{color:var(--accent)}
+.materialCheck [role=status]{color:var(--accent)}

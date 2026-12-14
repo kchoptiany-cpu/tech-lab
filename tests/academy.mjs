@@ -6,20 +6,20 @@ import {generate} from '../server/gemini.mjs'
 const load=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8')
 function setup(owner=true,initial={}){
   const events={},nodes={}
-  let saved
-  const node=()=>({value:'',dataset:{},elements:new Proxy({},{get:()=>node()}),style:{},classList:{toggle(){},add(){},remove(){}},addEventListener(){},replaceChildren(){},querySelectorAll:()=>[],appendChild(){},scrollIntoView(){}})
+  let saved,dlg
+  const node=()=>({value:'',dataset:{},elements:new Proxy({},{get:()=>node()}),style:{},classList:{toggle(){},add(){},remove(){}},addEventListener(){},replaceChildren(){},querySelectorAll:()=>[],append(){},appendChild(){},scrollIntoView(){}})
   const document={getElementById:id=>nodes[id]??=node(),querySelectorAll:()=>[],querySelector:()=>null,
-    createElement:()=>({...node(),content:{firstElementChild:node()}}),
+    createElement:tag=>tag==="dialog"?(dlg={setAttribute(){},showModal(){},close(){},controls:{},querySelector(k){return this.controls[k]??={}}}):({...node(),content:{firstElementChild:node()}}),
     addEventListener:(k,fn)=>(events[k]??=[]).push(fn)}
-  const ctx=vm.createContext({document,URL,confirm:()=>true,FormData:class{constructor(f){return Object.entries(f.values)}},window:{scrollTo(){}},Option:class{},console,Intl,alert(msg){throw Error(msg)}})
-  for(const path of ['mentor.js','assets/workshop.3.5.3.js'])vm.runInContext(load(path),ctx,{filename:path})
+  const ctx=vm.createContext({document,crypto:{randomUUID:()=>"test-id"},URL,confirm:()=>true,FormData:class{constructor(f){return Object.entries(f.values)}},window:{scrollTo(){}},Option:class{},console,Intl,alert(msg){throw Error(msg)}})
+  for(const path of ['mentor.js','assets/workshop.3.5.4.js'])vm.runInContext(load(path),ctx,{filename:path})
   const apply=ctx.startTechLab(initial,s=>saved=JSON.parse(s),[],[],{canMentor:()=>owner})
   async function click(dataset,input='',mode='lesson'){
     const box={dataset:{ai:'1.1'},replaceWith(){},querySelector:s=>({value:s==='select'?mode:input})}
     const button={dataset,closest:s=>s==='[data-ai]'?box:null}
     for(const fn of events.click)await fn({target:{closest:s=>s==='button'?button:null,dataset}})
   }
-  return {click,apply,async submit(id,values,dataset={}){for(const fn of events.submit)await fn({target:{id,values,dataset,isConnected:true},preventDefault(){}})},home:()=>nodes.labHome.innerHTML,state:()=>saved,html:()=>nodes.labOther.innerHTML}
+  return {click,apply,dialog:()=>dlg,press:k=>dlg.querySelector("[data-"+k+"]").onclick(),async submit(id,values,dataset={}){for(const fn of events.submit)await fn({target:{id,values,dataset,isConnected:true},preventDefault(){}})},home:()=>nodes.labHome.innerHTML,state:()=>saved,html:()=>nodes.labOther.innerHTML}
 }
 test('141 tematów i blokada panelu w UI',async()=>{
   for(const owner of [true,false]){
@@ -79,7 +79,7 @@ test('pulpit i wszystkie moduły bez zmiany zapisanych danych',async()=>{
  assert.equal(JSON.stringify(a.state()),before)
 })
 const clockEnv=vm.createContext({})
-vm.runInContext(load('assets/workshop.3.5.3.js'),clockEnv)
+vm.runInContext(load('assets/workshop.3.5.4.js'),clockEnv)
 test('pomiar przerywa bezczynność, pauza nie dubluje zapisu, kolejna lekcja ma osobny czas',()=>{
  let time=0
  const rows=[]
@@ -132,5 +132,27 @@ test('projekt, schemat, multimedia, częściowe wydanie, anulowanie, zwrot i wzn
  assert.equal(a.state().lab.stock.moves.map(x=>x.type).join(),'reserve,release,use,release,return')
  await a.click({bomback:''})
  await a.click({resume:'0'})
+ assert.equal(a.state().lab.records.projects[0].status,'W trakcie')
+})
+test('braki blokują start i rezerwację, zamówienie uwzględnia paczki oraz zakup w dostawie',async()=>{
+ const key='led|szt.',part={key,name:'LED',unit:'szt.',qty:10,cost:1}
+ const stock={manual:{x:part},receipts:{},moves:[{key,project:'other',type:'reserve',qty:5}],bom:{p:{[key]:{...part,qty:100}}},meta:{}}
+ const item={id:6,name:'LED',shop:'Test',cat:'Test',price:8,net:6.5,total:8,qty:1,stockEligible:true}
+ const a=setup(true,{added:[item],done:{6:true},lab:{records:{projects:[{id:'p',title:'Test',status:'Planowany'}]},stock}})
+ await a.click({labnav:'projects'})
+ assert.match(a.html(),/Częściowo skompletowany · 5%/)
+ await a.click({projectstart:'0'})
+ assert.match(a.dialog().innerHTML,/Brakuje 95 szt./)
+ a.press('ordergaps')
+ assert.equal(a.state().added[1].qty,1)
+ assert.equal(a.state().added[1].pack[0],80)
+ assert.equal(a.state().lab.records.projects[0].status,'Planowany')
+ a.press('backproject')
+ await a.submit('',{action:'reserve',qty:1},{stockmove:key})
+ assert.equal(a.state().lab.stock.moves.length,1)
+ a.press('ordergaps')
+ assert.equal(a.state().added.length,2)
+ a.press('anyway')
+ assert.equal(a.state().lab.stock.moves.length,2)
  assert.equal(a.state().lab.records.projects[0].status,'W trakcie')
 })

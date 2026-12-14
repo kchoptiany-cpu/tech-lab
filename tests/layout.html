@@ -70,6 +70,33 @@ async function run(){
        if(state.lab.stock.moves.map(x=>x.type).join()!=='reserve,release,use,release,return')throw Error('ruchy')
        click('[data-bomback]')
        click('[data-resume="1"]')
+       click('[data-projectstart="2"]')
+       if(!q('.materialCheck[open] .empty'))throw Error('brak listy')
+       click('[data-backproject]')
+       const add=q('#bomAdd')
+       add.elements.key.value='moduł esp32 z portem usb-c|szt./zest.'
+       add.elements.qty.value=3
+       add.requestSubmit()
+       move('reserve',1)
+       if(!q('.materialCheck[open] .partial')||state.lab.stock.moves.length!==5)throw Error('kontrola rezerwacji')
+       click('[data-backproject]')
+       click('[data-projectstart="2"]')
+       measure('shortage')
+       click('[data-ordergaps]')
+       const added=state.added[0]
+       if(added?.qty!==1||state.lab.records.projects[2].status!=='Planowany')throw Error('dodanie braków')
+       click('[data-backproject]')
+       click('[data-projectstart="2"]')
+       click('[data-ordergaps]')
+       if(state.added.length!==1)throw Error('duplikat')
+       click('[data-anyway]')
+       if(state.lab.records.projects[2].status!=='W trakcie')throw Error('start mimo braków')
+       click('#labNav [data-labnav="shopping"]')
+       click('[data-id="'+added.id+'"]')
+       click('[data-received="'+added.id+'"]')
+       click('#labNav [data-labnav="projects"]')
+       click('[data-bom="2"]')
+       if(!q('.projectHero .full'))throw Error('odbiór')
      }
      if(name==='academy'&&document.querySelectorAll('[data-ai]').length!==141)throw Error('lekcje')
    }
