@@ -12,14 +12,14 @@ function setup(owner=true,initial={}){
     createElement:()=>({...node(),content:{firstElementChild:node()}}),
     addEventListener:(k,fn)=>(events[k]??=[]).push(fn)}
   const ctx=vm.createContext({document,window:{scrollTo(){}},Option:class{},console,Intl,alert(msg){throw Error(msg)}})
-  for(const path of ['mentor.js','assets/workshop.3.5.0.js'])vm.runInContext(load(path),ctx,{filename:path})
+  for(const path of ['mentor.js','assets/workshop.3.5.1.js'])vm.runInContext(load(path),ctx,{filename:path})
   const apply=ctx.startTechLab(initial,s=>saved=JSON.parse(s),[],[],{canMentor:()=>owner})
   async function click(dataset,input='',mode='lesson'){
     const box={dataset:{ai:'1.1'},replaceWith(){},querySelector:s=>({value:s==='select'?mode:input})}
     const button={dataset,closest:s=>s==='[data-ai]'?box:null}
     for(const fn of events.click)await fn({target:{closest:s=>s==='button'?button:null,dataset}})
   }
-  return {click,apply,state:()=>saved,html:()=>nodes.labOther.innerHTML}
+  return {click,apply,home:()=>nodes.labHome.innerHTML,state:()=>saved,html:()=>nodes.labOther.innerHTML}
 }
 test('141 tematów i blokada panelu w UI',async()=>{
   for(const owner of [true,false]){
@@ -77,4 +77,35 @@ test('pulpit i wszystkie moduły bez zmiany zapisanych danych',async()=>{
    if(labnav==='inventory')assert.match(a.html(),/data-stockview="grid"/)
  }
  assert.equal(JSON.stringify(a.state()),before)
+})
+const clockEnv=vm.createContext({})
+vm.runInContext(load('assets/workshop.3.5.1.js'),clockEnv)
+test('pomiar przerywa bezczynność, pauza nie dubluje zapisu, kolejna lekcja ma osobny czas',()=>{
+ let time=0
+ const rows=[]
+ const clock=clockEnv.studyClock(()=>time,(id,n)=>rows.push([id,n]))
+ clock.start('1.1')
+ time=10000;clock.tick();clock.start('1.1')
+ time=25600;clock.pause();clock.pause()
+ time=300000;clock.start('1.1')
+ time+=5000;clock.start('1.2')
+ time+=600000;clock.tick()
+ assert.equal(clock.active,false)
+ assert.deepEqual(rows,[['1.1',25600],['1.1',5000],['1.2',120000]])
+ time+=9000;clock.start('1.2')
+ time+=4000;clock.pause()
+ assert.equal(rows.at(-1)[1],4000)
+})
+test('historia pomija noc, otwartą sesję oraz powtórne dodanie ręcznie zarejestrowanego dnia',()=>{
+ const l={sessions:[],progress:{
+  '1.0':{startedAt:'2026-12-11T19:00:00Z',quizCompletedAt:'2026-12-12T08:00:00Z'},
+  '1.1':{startedAt:'2026-12-12T12:00:00Z',quizCompletedAt:'2026-12-12T12:01:00Z',finishedAt:'2026-12-12T12:01:46Z'},
+  '1.2':{startedAt:'2026-12-12T12:05:00Z'}
+ }}
+ assert.equal(clockEnv.studyStats(l).total,106000)
+ const a=setup(true,{lab:l})
+ assert.match(a.home(),/≈ 1 min 46 s/)
+ l.sessions.push({minutes:3,date:'2026-12-12'},{ms:2500,source:'timer',date:'2026-12-15'})
+ assert.equal(clockEnv.studyStats(l).total,182500)
+ assert.equal(clockEnv.studyStats(l).estimate,0)
 })

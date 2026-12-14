@@ -11,7 +11,7 @@ async function run(){
  const scripts=[...doc.scripts].filter(n=>/\/(shell|workshop[.\d]+)\.js$|mentor\.js$/.test(n.getAttribute('src'))&&!n.src.includes('cloud.'))
  const css=[...doc.querySelectorAll('link[rel=stylesheet]')].map(n=>n.outerHTML).join('')
  if(scripts.length!==3)throw Error('Sprawdź zestaw skryptów testowych')
- function check(){
+ async function check(){
   const q=s=>document.querySelector(s),click=s=>{if(!q(s))throw Error(s);q(s).click()}
   function send(text){parent.postMessage({result:text},'*')}
   window.addEventListener('error',e=>send('ERR '+e.message))
@@ -39,6 +39,14 @@ async function run(){
    if(!q('#entryDialog').open)throw Error('dodaj')
    q('#entryDialog').close()
    click('#labNav [data-labnav="home"]')
+   click('[data-nextlesson]')
+   await new Promise(resolve=>setTimeout(resolve,1300))
+   if(!q('[data-clock]').textContent.includes('pomiar trwa'))throw Error('start pomiaru')
+   click('[data-clocktoggle]')
+   const total=state.lab.sessions.filter(x=>x.source==='timer')
+   if(total.length!==1||total[0].ms<1000||total[0].topic!=='1.1')throw Error('czas lekcji')
+   click('#labNav [data-labnav="home"]')
+   if(!q('.metrics').innerText.includes('20 min'))throw Error('czas pulpitu')
    send(wide.length?'Za szerokie: '+wide.join(', '):'OK')
   }catch(e){send('ERR '+e.message)}
  }

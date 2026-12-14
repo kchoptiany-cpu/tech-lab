@@ -1,3 +1,11 @@
+# Pomiar czasu · 3.5.1
+
+Pulpit sumuje sesje ręczne i aktywny czas z lekcji. Otwarcie tematu rozpoczyna pomiar. Zamknięcie lekcji, opuszczenie okna lub 120 sekund bez aktywności wstrzymuje pomiar. Po powrocie kliknij treść lekcji. Ręczna pauza trwa do wznowienia lub ponownego otwarcia. Licznik w lekcji pokazuje jej czas automatyczny, a u góry Academy widać sumę wszystkich sesji.
+
+Czas trafia do istniejącego rejestru lab.sessions w jednym wierszu na lekcję i dzień (source=timer, ms, minutes, topic, date). Zapis następuje po 120 sekundach i przy pauzie, zmianie lekcji lub wyjściu z widoku. Synchronizacja korzysta z istniejącej kontroli rewizji. Nagłe zamknięcie procesu przed synchronizacją może utracić ostatni odcinek. Nie prowadź równoczesnej sesji na kilku urządzeniach.
+
+Znak ≈ oznacza, że w sumie są również szacunki dla starych sesji zakończonych przed 14.12.2026 18:35 czasu polskiego. Przyjmujemy różnicę między otwarciem a zakończeniem lekcji lub testu do 30 minut, bez nakładających się przedziałów. Nie wpisujemy tych szacunków do bazy. Sesja ręczna z tego dnia zastępuje jego szacunki. Liczba testów dotyczy różnych tematów, a praktyka odzwierciedla zapisane statusy.
+
 # TECH LAB 2027 · AI Academy 3.4.10
 
 Wydanie z 14 grudnia 2026. Punktem wyjścia jest 3.4.9 z repozytorium i PROGRAM_MASTER 1.0 z 6 grudnia. Zachowano układ warsztatu i 12 lekcji z testami. Mentor obejmuje 141 tematów, w tym 129 bez gotowego testu. Zakres wydania oparto na odzyskanych ustaleniach projektu. Pełnego tekstu MASTER DEVELOPMENT PROMPT nie udało się odtworzyć.
