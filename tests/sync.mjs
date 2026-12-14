@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import fs from 'node:fs';
+const load=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const ctx=vm.createContext({});
+vm.runInContext(load('assets/sync-core.3.8.18.js')+'\nthis.core=TLSync',ctx);
+const c=ctx.core;
+test('current production JS parses',()=>{for(const p of ['assets/sync-core.3.8.18.js','assets/cloud.3.8.18.js','assets/workshop.3.8.18.js','sw.js'])new vm.Script(load(p),{filename:p})});
+test('independent groups merge, linked stock and projects conflict',()=>{const b={done:{x:false},lab:{stock:{qty:2},records:{projects:[]},profileAvatar:'old',quizzes:{}}};const l=structuredClone(b),r=structuredClone(b);l.done.x=true;l.lab.stock.qty=3;r.lab.profileAvatar='new';r.lab.quizzes={a:1};const m=c.merge(b,l,r);assert.equal(m.ok,true);assert.equal(m.value.lab.stock.qty,3);assert.equal(m.value.lab.profileAvatar,'new');assert.equal(m.value.lab.quizzes.a,1);r.lab.records.projects.push({id:1});assert.equal(c.merge(b,l,r).ok,false)});
+test('same state, deletion, canonical order',()=>{assert.equal(c.equal({a:1,b:2},{b:2,a:1}),true);const b={lab:{profileAvatar:'x'},done:{}};const l={lab:{},done:{}};const r={lab:{profileAvatar:'x'},done:{x:true}};assert.equal(c.merge(b,l,r).ok,true);assert.equal(c.merge(b,l,r).value.lab?.profileAvatar,undefined);assert.equal(c.merge(b,r,r).ok,true)});
+test('account scoped durable queue and compare-before-delete',()=>{const m=new Map(),s={get length(){return m.size},key(i){return [...m.keys()][i]},getItem(k){return m.get(k)??null},removeItem(k){m.delete(k)}};const raw=JSON.stringify({version:1,base:'{}',pending:'{"x":1}',at:1});m.set('u1-a',raw);m.set('u2-a',raw);m.set('u1-b','bad');const a=c.entries(s,'u1-');assert.equal(a.length,1);m.set('u1-a',raw+' ');c.removeUnchanged(s,a);assert.equal(m.has('u1-a'),true);m.set('u1-a',raw);c.removeUnchanged(s,a);assert.equal(m.has('u1-a'),false);assert.equal(m.has('u2-a'),true)});
