@@ -20,3 +20,6 @@ All 21 plans have explicit references to real curriculum IDs. Separate theory/pr
 
 ## 3.7.0 — Engineering Toolkit
 12 local calculators; catalogue/stock-linked component library with editable notes; eight reference cards linked to Academy. No automatic purchases, API calls or database migration. Calculator inputs are local session data; component notes use existing state synchronization. Datasheet references are illustrative and must be checked against actual hardware. Calculations are educational estimates, not installation certification.
+
+## 3.7.1 — Calculator audit
+Fixed five-band resistor mode, exact safe-integer formatting for large IPv4 host counts, strict decimal parsing, non-finite results, zero-load PoE ports and invalid negative receiver voltage model. Added dynamic Ohm labels, hidden unused resistor band, current/power units, results section, reset and mobile input layout. All formulas retain educational limits. No database changes.
