@@ -1,0 +1,14 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
+const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
+for(const m of read('index.html').matchAll(/<script[^>]+src="\.\/([^"]+)"/g))new vm.Script(read(m[1]),{filename:m[1]});
+new vm.Script(read('sw.js'));
+const ctx=vm.createContext({});vm.runInContext(read('assets/sync-core.3.8.28.js')+'\nthis.sync=TLSync;',ctx);
+const merge=(a,b,c)=>JSON.parse(JSON.stringify(ctx.sync.merge(a,b,c)));
+const base={lab:{stock:{moves:[]},printRuns:[],networkLab:{devices:[],ports:[]},progress:{}}};
+const local=structuredClone(base),remote=structuredClone(base);local.lab.networkLab.devices.push({id:'a'});remote.lab.progress['1.1']={status:'test'};
+let result=merge(base,local,remote);assert(result.ok);assert.equal(result.value.lab.networkLab.devices.length,1);assert.equal(result.value.lab.progress['1.1'].status,'test');
+const print=structuredClone(base),stock=structuredClone(base);print.lab.printRuns.push({id:'p'});print.lab.stock.moves.push({project:'@print-p',qty:5});stock.lab.stock.moves.push({project:'other',qty:2});result=merge(base,print,stock);assert.equal(result.ok,false);assert(result.conflicts.includes('workshop'));
+result=merge(base,print,local);assert(result.ok);assert.equal(result.value.lab.printRuns.length,1);assert.equal(result.value.lab.stock.moves.length,1);
+const source=read('assets/workshop.3.8.28.js'),net=vm.createContext({});vm.runInContext(source.slice(source.indexOf('function networkLabIP('),source.indexOf('function networkLabPanel('))+'\nthis.ip=networkLabIP;this.vlan=networkLabVlan;',net);
+assert(net.ip('192.168.1.1'));assert(!net.ip('192.168.1.256'));assert(!net.ip('192.168.01.1'));assert(net.vlan('4094'));assert(!net.vlan('4095'));assert(!net.vlan('0'));assert(net.vlan('',true));
+console.log('PASS: JS syntax, merge isolation, print/stock conflict, IPv4/VLAN validation');
