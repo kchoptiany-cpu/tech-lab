@@ -1,0 +1,11 @@
+.sm{margin:12px 0;min-width:0;overflow-wrap:anywhere;line-height:1.55;font-size:.88rem}
+.sm small,.sm strong,.sm b{display:block}
+.sm small{color:#a7b7cc;margin:4px 0}
+.smChips{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0;align-items:center}
+.smChips button,.sm button{font-size:.84rem;padding:8px 11px;min-height:40px;height:auto;white-space:normal}
+.smChips a{padding:5px}
+.sm summary{cursor:pointer;color:#88daca}
+#smBar select{width:auto;max-width:100%}
+#smDialog{width:min(440px,93vw);max-height:82dvh;background:#151e29;color:#fff;border:1px solid #394658;border-radius:16px}
+#smDialog::backdrop{background:#0009}
+#smHome{padding:16px}
