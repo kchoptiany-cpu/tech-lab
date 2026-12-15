@@ -1,4 +1,10 @@
 const shops = [
+ ['SmartPlaneta','smartplaneta.pl',/^\/pl\/products\/[\w-]+-(\d+)\.html$/i],
+ ['AllegroProduct','allegro.pl',/^\/produkt\/[\w-]+-([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/i],
+ ['Kamami','kamami.pl',/^\/[\w-]+\/(\d+)-[\w-]+\.html$/i],
+ ['3DFL','3dfl.pl',/^\/pl\/p\/[\w.-]+\/(\d+)$/i],
+ ['Techrebal','techrebal.pl',/^\/pl\/p\/[\w.-]+\/(\d+)$/i],
+ ['Gotronik','gotronik.pl',/^\/[\w-]+-p-(\d+)\.html$/i],
  ['Botland','botland.com.pl',/^\/[\w-]+\/(\d+)-[\w-]+\.html$/i],
  ['AVT','sklep.avt.pl',/^\/pl\/products\/[\w-]+-(\d+)\.html$/i],
  ['Mikrobot','mikrobot.pl',/^\/(?:pl\/p\/[\w.-]+\/(\d+)|[\w.-]{10,})\/?$/i],
@@ -9,7 +15,7 @@ export function offer(link){
  try{
   const u=new URL(link)
   if(u.protocol!=='https:'||u.port||u.username||u.password||link.length>=1500)return
-  const shop=shops.find(([,h])=>[h,'www.'+h].includes(u.hostname))
+  const shop=shops.find(([,h,re])=>[h,'www.'+h].includes(u.hostname)&&re.test(u.pathname))
   const match=shop?.[2].exec(u.pathname)
   if(!match||/search|szukaj|listing/i.test(u.pathname))return
   u.hash='';u.search=''
@@ -24,7 +30,7 @@ export function parse(html,a){
   try{
    for(const node of [JSON.parse(m[1])].flat()){
     for(const p of node?.['@graph']||[node]){
-     if(a?.shop==='Mikrobot' && p?.offers?.['@id'] && p['@id']===p.offers['@id'] && offer(new URL(p['@id'],a.url).href)?.key===a.key)fragments.push(p.offers)
+     if(['Mikrobot','3DFL'].includes(a?.shop) && p?.offers?.['@id'] && p['@id']===p.offers['@id'] && offer(new URL(p['@id'],a.url).href)?.key===a.key)fragments.push(p.offers)
      else if([p?.['@type']].flat().includes('Product') && (p.name||p.offers))products.push(p)
     }
    }
@@ -44,7 +50,12 @@ export function parse(html,a){
    const k=tag.match(/(?:property|itemprop)=["']([^"']+)/i)?.[1]
    if(k)meta[k]=(tag.match(/(?:content|href)=["']([^"']+)/i)||[])[1]
   }
-  if(!products.length&&!/product/i.test(meta['og:type']))return error('Brak danych produktu')
+  if(a?.shop==='Techrebal'){
+   const prices=[...html.matchAll(/<span[^>]*itemprop=["']price["'][^>]*>\s*([\d.,]+)\s*<\/span>/gi)]
+   if(prices.length!==1)return error('Niejasna cena')
+   meta.price=prices[0][1]
+  }
+  if(a?.shop!=='Techrebal'&&!products.length&&!/product/i.test(meta['og:type']))return error('Brak danych produktu')
   o={price:meta['product:price:amount']||meta.price,priceCurrency:meta['product:price:currency']||meta.priceCurrency,availability:meta['product:availability']||meta.availability}
  }
  let status=({instock:'in',limitedavailability:'low',outofstock:'out',soldout:'out',discontinued:'out',preorder:'soon',backorder:'soon',presale:'soon'})[String(o.availability).split('/').pop().replace(/\s/g,'').toLowerCase()]
@@ -58,7 +69,7 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))
 async function read(a,fetcher){
  let url=a.url
  for(let i=0;i<3;i++){
-  const res=await fetcher(url,{redirect:'manual',signal:AbortSignal.timeout(6000),headers:{Accept:'text/html','User-Agent':'TechLabAvailability/1.0'}})
+  const res=await fetcher(url,{redirect:'manual',signal:AbortSignal.timeout(a.shop==='AVT'?11000:7500),headers:{Accept:'text/html','User-Agent':'TechLabAvailability/1.0'}})
   if(!res.ok){
    await res.body?.cancel()
    if([404,410].includes(res.status))return {status:'dead',reason:'HTTP '+res.status}
@@ -83,9 +94,18 @@ async function read(a,fetcher){
 }
 export async function inspect(a,fetcher=fetch){
  if(!a)return {status:'fix'}
- if(['Amazon','Allegro'].includes(a.shop))return {status:'off',reason:'Wymagany autoryzowany dostęp API'}
- try{return await read(a,fetcher)}catch{
+ if(['Amazon','Allegro','AllegroProduct'].includes(a.shop))return {status:'off',reason:'Wymagany autoryzowany dostęp API'}
+ try{return await read(a,fetcher)}catch(ex){
+  if(ex.name==='TimeoutError')return error('Timeout')
   await sleep(1200)
   try{return await read(a,fetcher)}catch(e){return error(e.name==='TimeoutError'?'Timeout':'Sieć')}
  }
+}
+
+// A failed accessory check cannot be reported as a successful bundle.
+export function kitPrice(iron,tips,qty){
+ if(![iron,tips].every(x=>['low','in','soon','out'].includes(x.status)&&x.gross>0))
+  return error('Nie potwierdzono obu ofert zestawu')
+ const status=['out','soon','low','in'].find(k=>[iron.status,tips.status].includes(k))
+ return {status,gross:Math.round((iron.gross+qty*tips.gross)*100)/100}
 }

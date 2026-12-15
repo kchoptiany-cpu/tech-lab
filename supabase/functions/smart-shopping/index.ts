@@ -1,4 +1,4 @@
-import {offer,inspect} from './shops.mjs'
+import {offer,inspect,kitPrice} from './shops.mjs'
 Deno.serve(async req=>{
  if(req.method!=='POST'||Number(req.headers.get('content-length')||999)>150)return new Response(null,{status:400})
  const ticket=(await req.json().catch(()=>null))?.ticket
@@ -28,9 +28,15 @@ Deno.serve(async req=>{
   for(const {a,rows} of lane){
    if(Date.now()-start>88000){complete=false;break}
    const r=await inspect(a)
+   let kit
+   if(a?.key==='Techrebal:334'&&rows.some(d=>d.id==='30')){
+    await new Promise(resolve=>setTimeout(resolve,1300))
+    kit=kitPrice(r,await inspect(offer('https://techrebal.pl/pl/p/Groty-5szt.-aluminium-Techrebal/1499')),2)
+   }
    const measurements=rows.map(d=>{
+    const result=kit&&d.id==='30'?kit:r
     const vat=Number(d.vat??23)
-    return {...d,...r,net:r.gross&&vat>=0&&vat<=100?Math.round(r.gross*100/(1+vat/100))/100:null}
+    return {...d,...result,net:result.gross&&vat>=0&&vat<=100?Math.round(result.gross*100/(1+vat/100))/100:null}
    })
    await rpc('record',{measurements,complete:false})
    await new Promise(resolve=>setTimeout(resolve,1200))
