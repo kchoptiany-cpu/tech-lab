@@ -12,14 +12,17 @@ def client(mobile=False):
  page.on('dialog',lambda d:d.accept())
  page.route('**/*',lambda r:r.fulfill(body=html,content_type='text/html') if r.request.is_navigation_request() else r.abort())
  page.goto('https://test.invalid/')
+ for css in re.findall(r'href="(?:./)?([^"?]+\.css)',html):
+  if Path(css).is_file():page.add_style_tag(content=Path(css).read_text())
  for src in scripts:
   if 'cloud.' in src or 'pwa.' in src:continue
-  code=Path(src).read_text().replace('return applyRemote;',"""window.api={stockRows,projectNet,componentMode,coverage,labState,setPurchased,setReceived,openProject,navigateLab,linkedLessons,checkStart,drawBom,holdings};return applyRemote;""")
+  code=Path(src).read_text().replace('return applyRemote;',"""window.api={stockRows,projectNet,componentMode,coverage,labState,setPurchased,setReceived,openProject,navigateLab,linkedLessons,checkStart,drawBom,holdings,kitCSV,validateKit,splitKit,kitDef,saveKit,byId,stockState,kitEditor,assignStockPhoto,toolkitInventory};return applyRemote;""")
   page.add_script_tag(content=code)
  page.evaluate("""()=>{
  privateApp.hidden=false
  const part={name:'ESP Test',qty:4,unit:'szt.'},key='esp test|szt.'
  const catalog=[{...part,id:991,pack:[1,'szt.'],price:20,net:16,total:80,shop:'Test',cat:'Test',list:'Test',url:'',stockEligible:true}]
+ for(const id of [992,993])catalog.push({...catalog[0],id,name:"Kit "+id,qty:id===992?2:1,price:12,pack:[3,"el."],total:id===992?24:12})
  const projects=[{id:'a',title:'LED',componentMode:'loan'},{id:'b',title:'Radio',docs:{code:'test'}},{id:'plan-0',title:'Academy'}]
  const initial={lab:{stock:{receipts:{},manual:{},moves:[],meta:{},bom:{a:{[key]:part},b:{[key]:part}}},progress:{'1.1':{evidence:'OK'}},quizzes:{sample:{score:2}}}}
  window.apply=startTechLab(initial,x=>window.snapshot=JSON.parse(x),catalog,projects)
@@ -85,3 +88,72 @@ with sync_playwright() as pw:
  check("""document.querySelector('[data-lesson="'+lesson+'"]').open && snapshot.lab.quizzes.sample.score===2 && snapshot.lab.progress['1.1'].evidence==='OK'""")
  assert not errors,errors
  print('PASS Academy → project → inventory → project and back')
+ c=client(True)
+ ev=c.evaluate
+ ev(r"""()=>{
+  window.one=api.byId(992);window.two=api.byId(993)
+  window.csv='Nazwa;Kategoria;Model;Parametry;Ilość;Jednostka\nR;Rezystory;10 kΩ;"1%; 1W";2;szt.\nR;Rezystory;10 kΩ;5% 2W;1;szt.'
+  window.lines=api.kitCSV(csv)
+  window.backCard=()=>document.querySelectorAll('dialog[open] [data-partback]')[document.querySelectorAll('dialog[open] [data-partback]').length-1].click()
+  window.addPart=(key,n)=>{const f=document.querySelector('#bomAdd');f.elements.key.value=key;f.elements.qty.value=n;f.requestSubmit()}
+ }""")
+ check("api.validateKit(one,4,lines).errors.length>0 && api.validateKit(one,4,[lines[0],lines[0]]).warnings.length>0")
+ check(r"""api.kitCSV('R\tRezystory\t10 kΩ\t1%\t1\tszt.')[0].qty==='1'""")
+ ev("""api.kitEditor(one);const kind=document.querySelector('[data-kind]');kind.value='kit';kind.dispatchEvent(new Event('change'));document.querySelector('[data-count]').value=3""")
+ c.locator('[data-csv]').set_input_files({'name':'test.csv','mimeType':'text/csv','buffer':ev('csv').encode()})
+ c.wait_for_function("document.querySelector('[data-paste]').value===csv")
+ ev("click('[data-import]');click('[data-store]')")
+ check("api.kitDef(992).rows.length===2")
+ ev("api.setPurchased(992,true)")
+ check("api.stockRows().length===0")
+ ev("api.setReceived(992,true)")
+ check("api.stockRows().length===0 && document.querySelector('dialog[open] [data-split]').hidden===false")
+ ev("click('dialog[open] [data-split]')")
+ check("api.stockRows().length===2 && free()===4 && api.stockRows().reduce((s,z)=>s+z.value,0)===24")
+ check("!api.splitKit(one,api.kitDef(992))")
+ ev("api.setReceived(992,false)")
+ check("snapshot.received[992] && free()===4")
+ ev("api.setPurchased(993,true);api.setReceived(993,true)")
+ check("api.stockRows().length===3")
+ ev("window.def2=api.validateKit(two,3,lines).def;api.saveKit(two,def2)")
+ check("api.stockRows().length===2 && api.splitKit(two,def2)")
+ check("free()===6 && api.stockRows()[1].available===3 && api.stockRows().reduce((s,z)=>s+z.value,0)===36")
+ ev("api.saveKit(one,{count:3,rows:[]});window.key1=api.stockRows()[0].key;api.assignStockPhoto(key1,'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22/%3E')")
+ check("free()===6 && api.toolkitInventory().filter(r=>r.key===key1).length===1")
+ ev("api.navigateLab('inventory')")
+ check("document.querySelector('[data-stockfilter=source]').options.length===3")
+ ev("openP(0);delete api.stockState().bom.a['esp test|szt.'];addPart(key1,2);issue()")
+ check("free()===4 && api.holdings(projects()[0])[0].used===2")
+ ev("openP(1);addPart(key1,6);document.querySelector('#bomAdd [name=qty]').value=7;click('[data-projectstart]')")
+ ev("""Array.from(document.querySelectorAll('dialog[open] [data-partkey]')).find(b=>b.dataset.partkey===key1).click()""")
+ check("""document.querySelector('[data-partdialog] img').src.startsWith('data:image') && document.querySelector('[data-partdialog]').innerText.includes('1%; 1W')""")
+ ev("""click('[data-partdialog] [data-productid="992"]')""")
+ check("""document.querySelectorAll('[data-partdialog]').length===2""")
+ ev("backCard()");c.wait_for_timeout(160)
+ ev("click('[data-partdialog] [data-holder]')")
+ check("document.querySelector('.projectHero h2').textContent==='LED'")
+ ev("click('[data-bomback]')");c.wait_for_timeout(200)
+ check("document.querySelector('dialog[data-partdialog][open]')!==null")
+ ev("backCard()");c.wait_for_timeout(180)
+ check("document.querySelector('dialog[data-gapfor][open]')!==null && document.querySelector('#bomAdd [name=qty]').value==='7'")
+ ev("click('[data-backproject]');openP(0);click('[data-projectfinish]');document.querySelector('dialog[open] form').requestSubmit()")
+ check("free()===6")
+ ev("""api.navigateLab('academy');window.lesson=api.linkedLessons(projects()[2])[0].id;const row2=document.querySelector('[data-lesson="'+lesson+'"]');row2.open=true;row2.querySelector('[data-academyproject="plan-0"]').click();addPart(key1,1);click('.partInfo [data-partkey]')""")
+ ev("backCard()");c.wait_for_timeout(180)
+ check("document.querySelector('[data-bomback]').textContent==='Wróć do lekcji'")
+ ev("click('[data-bomback]')");c.wait_for_timeout(180)
+ check("""document.querySelector('[data-lesson="'+lesson+'"]').open && snapshot.lab.quizzes.sample.score===2""")
+ a.evaluate("x=>apply(x)",ev('snapshot'))
+ assert a.evaluate("free()===6 && !api.splitKit(api.byId(992),api.kitDef(992))")
+ assert not errors,errors
+ print('PASS kits, imports, immutable splits, price, allocations, cards, browser Back, Academy, mobile → desktop snapshot')
+ ev("api.navigateLab('inventory')")
+ c.locator('[data-stockfilter=q]').fill('2W')
+ check("document.querySelectorAll('#stockGrid [data-partkey]').length===1")
+ ev("openP(1);api.stockState().bom.b['kit 992|el.']={name:'Kit 992',unit:'el.',qty:1};api.drawBom();document.querySelector('[data-replacekit]').requestSubmit()")
+ check("!api.stockState().bom.b['kit 992|el.'] && api.stockState().bom.b[key1].qty===7")
+ check("api.validateKit(one,1,[{name:'ESP Test',model:'ESP',cat:'Test',unit:'szt.',qty:1,link:'991'}]).def.rows[0].key==='esp test|szt.'")
+ ev("api.kitEditor(one);click('dialog[open] [data-plus]')")
+ check("document.querySelectorAll('dialog[open] [data-lines] input').length===7")
+ assert not errors,errors
+ print('PASS stock filters, project kit replacement, explicit catalog association, manual entry')
