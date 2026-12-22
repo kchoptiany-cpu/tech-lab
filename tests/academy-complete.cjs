@@ -1,6 +1,6 @@
 /* Run with node tests/academy-complete.cjs. No APIs or user data required. */
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const old=fs.readFileSync('assets/workshop.3.10.0.js','utf8'), app=fs.readFileSync('assets/workshop.3.11.1.js','utf8');
+const old=fs.readFileSync('assets/workshop.3.10.0.js','utf8'), app=fs.readFileSync('assets/workshop.3.11.2.js','utf8');
 const readConst=(source,key)=>JSON.parse(source.match(new RegExp('^const '+key+'=(.*);$','m'))[1]);
 const existing=readConst(old,'academyMaterials'), c=readConst(app,'curriculum'), oldC=readConst(old,'curriculum');
 oldC.find(x=>x.id==='08').lessons.find(x=>x.id==='8.1').desc=c.find(x=>x.id==='08').lessons.find(x=>x.id==='8.1').desc;
@@ -49,8 +49,8 @@ for(const id of Object.keys(mats).filter(x=>!existing[x])){
 }
 assert.equal(vm.runInContext('l.progress["1.1"].evidence',ctx),'retained');
 assert.equal(vm.runInContext('l.progress["1.1"].status',ctx),'Opanowane samodzielnie');
-const html=fs.readFileSync(fs.existsSync('index.diagrams.html')?'index.diagrams.html':'index.html','utf8');
+const html=fs.readFileSync(fs.existsSync('index.shopping.html')?'index.shopping.html':'index.html','utf8');
 assert.equal((html.match(/academy-sector-\d\d\.3\.11\.0\.js/g)||[]).length,8);
-assert.ok(html.indexOf('academy-sector-09.3.11.0.js')<html.indexOf('workshop.3.11.1.js'));
-assert.ok(html.includes('v3.11.1 BETA'));
+assert.ok(html.indexOf('academy-sector-09.3.11.0.js')<html.indexOf('workshop.3.11.2.js'));
+assert.ok(html.includes('v3.11.2 BETA'));
 console.log('PASS: 141 lessons, 129 new, 645 questions, '+schematics+' new schematics; 258 full quiz runs (perfect and wrong), 129 draft restores, existing materials/progress unchanged, version/script order.');

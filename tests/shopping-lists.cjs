@@ -1,0 +1,20 @@
+/* node tests/shopping-lists.cjs */
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const app=fs.readFileSync('assets/workshop.3.11.2.js','utf8');
+const html=fs.readFileSync(fs.existsSync('index.shopping.html')?'index.shopping.html':'index.html','utf8');
+const tabs=[...html.matchAll(/<button data-list="([^"]+)"/g)].map(m=>m[1]);
+assert.deepEqual(tabs,['all','v9','Dodatkowa','3D']);
+assert.ok(html.includes('<option value="3D">3D</option>'));
+for(const k of ['total','spent','remaining','budgetMain','budgetAdditional','budget3D'])assert.equal((html.match(new RegExp('id="'+k+'"','g'))||[]).length,1);
+assert.ok(html.indexOf('id="remaining"')<html.indexOf('id="budgetMain"')&&html.indexOf('id="budget3D"')<html.indexOf('id="progress"'));
+assert.ok(app.includes("['v9','Dodatkowa','3D'].includes(list)")&&app.includes("['v9','Dodatkowa','3D'].includes(d.list)"));
+const data=[{id:1,list:'v9',total:1460.78,shop:'A'},{id:2,list:'Dodatkowa',total:360.85,shop:'B'},{id:10,list:'3D',total:1538,shop:'A'},{id:13,list:'3D',total:98,shop:'A'},{id:14,list:'3D',total:139,shop:'B'}];
+const nodes=new Map(),$=id=>{if(!nodes.has(id))nodes.set(id,{style:{}});return nodes.get(id)};
+const state={done:{},received:{}},sum=a=>a.reduce((s,d)=>s+d.total,0),money=n=>Math.round(n*100)/100;
+const ctx=vm.createContext({data,state,$,sum,money,showDelivery(){},giftTotals(){},shipping:()=>({amount:20}),esc:x=>x});
+vm.runInContext(app.slice(app.indexOf('function totals(){'),app.indexOf('const smLabels=')),ctx);
+vm.runInContext('totals()',ctx);
+for(const [id,value] of Object.entries({total:3616.63,spent:0,remaining:3616.63,budgetMain:1460.78,budgetAdditional:360.85,budget3D:1775}))assert.equal($(id).textContent,value);
+state.done[10]=true;vm.runInContext('totals()',ctx);assert.equal($('spent').textContent,1538);assert.equal($('budget3D').textContent,1775);
+data[2].total=1499;data[1].list='v9';vm.runInContext('totals()',ctx);assert.equal($('budget3D').textContent,1736);assert.equal($('budgetMain').textContent,1821.63);assert.equal($('budgetAdditional').textContent,0);
+console.log('PASS: 4 tabs, editor/import, 6 tiles, totals incl. shipping, purchase and reassignment/price change.');
