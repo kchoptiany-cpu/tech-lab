@@ -2,7 +2,7 @@
 'use strict';
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const context=vm.createContext({window:{}});
-const old=fs.readFileSync('assets/workshop.3.11.0.js','utf8'),app=fs.readFileSync('assets/workshop.3.11.5.js','utf8');
+const old=fs.readFileSync('assets/workshop.3.11.0.js','utf8'),app=fs.readFileSync('assets/workshop.3.11.6.js','utf8');
 for(const f of fs.readdirSync('assets').filter(f=>/^academy-sector-\d\d\.3\.11\.0\.js$/.test(f)))vm.runInContext(fs.readFileSync('assets/'+f,'utf8'),context);
 vm.runInContext(fs.readFileSync('assets/academy-diagrams.3.11.1.js','utf8'),context);
 const keys=vm.runInContext('Object.entries(window.TLAcademyComplete).filter(([id,m])=>m.schematic).map(([id])=>id)',context);
@@ -29,7 +29,7 @@ assert.equal(existingBank(old),existingBank(app),'original lesson bank unchanged
 const existingCurriculum=s=>s.match(/^const curriculum=(.*);$/m)[1];
 assert.equal(existingCurriculum(old),existingCurriculum(app));
 const html=fs.readFileSync(fs.existsSync('index.shopping.html')?'index.shopping.html':'index.html','utf8');
-assert.ok(html.indexOf('academy-diagrams.3.11.1.js')>=0&&html.indexOf('academy-diagrams.3.11.1.js')<html.indexOf('workshop.3.11.5.js'));
-assert.ok(html.includes('v3.11.5 BETA'));
+assert.ok(html.indexOf('academy-diagrams.3.11.1.js')>=0&&html.indexOf('academy-diagrams.3.11.1.js')<html.indexOf('workshop.3.11.6.js'));
+assert.ok(html.includes('v3.11.6 BETA'));
 console.log('PASS: 44 SVG drawings, all 141 lesson cards, existing content unchanged, script order and version verified.');
 

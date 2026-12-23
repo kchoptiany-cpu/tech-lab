@@ -1,13 +1,13 @@
 /* node tests/shopping-lists.cjs */
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const app=fs.readFileSync('assets/workshop.3.11.2.js','utf8');
+const app=fs.readFileSync('assets/workshop.3.11.6.js','utf8');
 const html=fs.readFileSync(fs.existsSync('index.shopping.html')?'index.shopping.html':'index.html','utf8');
 const tabs=[...html.matchAll(/<button data-list="([^"]+)"/g)].map(m=>m[1]);
 assert.deepEqual(tabs,['all','v9','Dodatkowa','3D']);
 assert.ok(html.includes('<option value="3D">3D</option>'));
 for(const k of ['total','spent','remaining','budgetMain','budgetAdditional','budget3D'])assert.equal((html.match(new RegExp('id="'+k+'"','g'))||[]).length,1);
 assert.ok(html.indexOf('id="remaining"')<html.indexOf('id="budgetMain"')&&html.indexOf('id="budget3D"')<html.indexOf('id="progress"'));
-assert.ok(app.includes("['v9','Dodatkowa','3D'].includes(list)")&&app.includes("['v9','Dodatkowa','3D'].includes(d.list)"));
+assert.ok(app.includes("['v9','Dodatkowa','3D'].includes(list)")&&app.includes("['v9','Dodatkowa','3D'].includes(p.list)"));
 const data=[{id:1,list:'v9',total:1460.78,shop:'A'},{id:2,list:'Dodatkowa',total:360.85,shop:'B'},{id:10,list:'3D',total:1538,shop:'A'},{id:13,list:'3D',total:98,shop:'A'},{id:14,list:'3D',total:139,shop:'B'}];
 const nodes=new Map(),$=id=>{if(!nodes.has(id))nodes.set(id,{style:{}});return nodes.get(id)};
 const state={done:{},received:{}},sum=a=>a.reduce((s,d)=>s+d.total,0),money=n=>Math.round(n*100)/100;
