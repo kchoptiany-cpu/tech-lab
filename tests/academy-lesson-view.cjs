@@ -1,6 +1,6 @@
 /* node tests/academy-lesson-view.cjs — DOM-independent navigation/renderer regression. */
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const app=fs.readFileSync('assets/workshop.3.11.4.js','utf8');
+const app=fs.readFileSync('assets/workshop.3.11.5.js','utf8');
 const range=(start,end)=>app.slice(app.indexOf(start),app.indexOf(end,app.indexOf(start)));
 const curriculum=JSON.parse(app.match(/^const curriculum=(.*);$/m)[1]);
 const ctx=vm.createContext({console,curriculum,window:{scrollY:0,scrollTo(x,y){this.scrollY=y}},document:{hidden:false,addEventListener(){},querySelector(){return null}},requestAnimationFrame:fn=>fn(),crypto:{randomUUID:()=> 'test'}});
