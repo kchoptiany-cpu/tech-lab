@@ -1,0 +1,37 @@
+/* node tests/academy-lesson-view.cjs — DOM-independent navigation/renderer regression. */
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const app=fs.readFileSync('assets/workshop.3.11.3.js','utf8');
+const range=(start,end)=>app.slice(app.indexOf(start),app.indexOf(end,app.indexOf(start)));
+const curriculum=JSON.parse(app.match(/^const curriculum=(.*);$/m)[1]);
+const ctx=vm.createContext({console,curriculum,window:{scrollY:0,scrollTo(x,y){this.scrollY=y}},document:{hidden:false,addEventListener(){},querySelector(){return null}},requestAnimationFrame:fn=>fn(),crypto:{randomUUID:()=> 'test'}});
+vm.runInContext(`
+const labLessons=curriculum.flatMap(s=>s.lessons),labStatuses=['Nierozpoczęte','W trakcie nauki'];
+let labPage='home',activeSector='',lessonQuery='',lessonView=null,lessonTab='theory',lessonOrigin=null,selectedProject=null,projectView='',stockView='',toolkitTab='',toolkitQuery='',toolkitFilter='',toolkitCalc='',academyProjectId=null,held='';
+const state={progress:{'1.2':{status:'Opanowane samodzielnie',evidence:'retained'}}}, progressFor=id=>state.progress[id]||{},labWrite=fn=>{fn(state);return true}, autoStartLesson=(l,id)=>l.progress[id]={status:labStatuses[1]},refreshLessonStatus=()=>{};
+const row={dataset:{lesson:''},querySelectorAll:()=>[]}, root={hidden:false,querySelector:s=>s.includes('data-lesson')&&lessonView?row:null,querySelectorAll:()=>[],innerHTML:''};
+let started=[],restored=[],historySteps=[],cardStack=[];
+const $=()=>root, captureContext=()=>({cards:[]}),restoreContext=()=>{},dropCards=()=>{},clock={id:null,active:false,start(id){this.id=id;this.active=true},pause(){this.active=false}},leaveStudy=()=>{clock.id=null;clock.active=false;held=''},startStudy=()=>{clock.start(lessonView);started.push(lessonView)},paintClock=()=>{},showPage=p=>labPage=p,paintNav=()=>{},drawBom=()=>{},drawAcademy=()=>{},drawLab=()=>{row.dataset.lesson=lessonView;restored.push(lessonView)};
+const esc=x=>String(x??''),progressBar=()=>'',lessonLabel=id=>progressFor(id).status||'',academyContent=x=>'<div data-quizbox="'+x.id+'"></div>',academyLinkedPanel=()=>'',mentor={panel:()=>''},paintAllQuizzes=()=>{};
+const history={state:{},replaceState(){},pushState(v){this.state=v},go(n){historySteps.push(n)},back(){historySteps.push(-1)}};
+window.addEventListener=()=>{};
+`+range('const navSession=','function showPage(')+range('const lessonTabs=','const recordConfig=').replace('function drawDedicatedLesson(){','function drawDedicatedLesson(){'),ctx);
+const run=s=>vm.runInContext(s,ctx);
+run("labPage='academy';lessonQuery='prawo';activeSector='01';window.scrollY=321;openDedicatedLesson('1.1')");
+assert.equal(run('lessonView'),'1.1');assert.equal(run('cursor'),1);assert.equal(run('lessonOrigin'),0);
+assert.equal(run('views[0].lessonQuery'),'prawo');assert.equal(run('views[0].y'),321);
+assert.equal(run('state.progress["1.1"].status'),'W trakcie nauki');
+run("lessonTab='quiz';window.scrollY=94;openProject({id:'p'},true,'1.1')");
+assert.equal(run('labPage'),'projects');assert.equal(run('projectBackLabel()'),'Wróć do lekcji');
+assert.equal(run('views[1].lessonTab'),'quiz');assert.equal(run('views[1].y'),94);
+run('rememberView();cursor=1;restoreView(views[1])');
+assert.equal(run('lessonView'),'1.1');assert.equal(run('lessonTab'),'quiz');assert.equal(run('window.scrollY'),94);
+run("openDedicatedLesson('1.2',null,true)");
+assert.equal(run('lessonOrigin'),0);assert.equal(run('state.progress["1.2"].evidence'),'retained');
+run('closeDedicatedLesson()');assert.equal(run('historySteps.at(-1)'),-2);
+run('cursor=0;restoreView(views[0])');assert.equal(run('lessonView'),null);assert.equal(run('window.scrollY'),321);assert.equal(run('lessonQuery'),'prawo');
+run("openDedicatedLesson('1.1');lessonTab='report';drawDedicatedLesson()");
+assert.ok(run('root.innerHTML').includes('data-progress="1.1"'));assert.ok(run('root.innerHTML').includes('data-lessonfinish="1.1"'));
+run('lessonView=labLessons.at(-1).id;drawDedicatedLesson()');assert.ok(!run('root.innerHTML').includes('data-lessonnext'));
+assert.equal((app.match(/<details class="lablesson" data-lesson=/g)||[]).length,0);
+assert.ok(app.includes('data-openlesson='));
+console.log('PASS: dedicated view, origin/cursor, selected tab, scroll, project return, next lesson, existing status, last lesson and report markup.');
