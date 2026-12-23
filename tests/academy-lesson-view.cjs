@@ -1,6 +1,6 @@
 /* node tests/academy-lesson-view.cjs — DOM-independent navigation/renderer regression. */
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const app=fs.readFileSync('assets/workshop.3.11.3.js','utf8');
+const app=fs.readFileSync('assets/workshop.3.11.4.js','utf8');
 const range=(start,end)=>app.slice(app.indexOf(start),app.indexOf(end,app.indexOf(start)));
 const curriculum=JSON.parse(app.match(/^const curriculum=(.*);$/m)[1]);
 const ctx=vm.createContext({console,curriculum,window:{scrollY:0,scrollTo(x,y){this.scrollY=y}},document:{hidden:false,addEventListener(){},querySelector(){return null}},requestAnimationFrame:fn=>fn(),crypto:{randomUUID:()=> 'test'}});
@@ -30,8 +30,11 @@ assert.equal(run('lessonOrigin'),0);assert.equal(run('state.progress["1.2"].evid
 run('closeDedicatedLesson()');assert.equal(run('historySteps.at(-1)'),-2);
 run('cursor=0;restoreView(views[0])');assert.equal(run('lessonView'),null);assert.equal(run('window.scrollY'),321);assert.equal(run('lessonQuery'),'prawo');
 run("openDedicatedLesson('1.1');lessonTab='report';drawDedicatedLesson()");
-assert.ok(run('root.innerHTML').includes('data-progress="1.1"'));assert.ok(run('root.innerHTML').includes('data-lessonfinish="1.1"'));
+assert.ok(run('root.innerHTML').startsWith('<section class="labcard lessonDetail"'));assert.ok(run('root.innerHTML').endsWith('</section>'));assert.ok(run('root.innerHTML').includes('data-progress="1.1"'));assert.ok(run('root.innerHTML').includes('data-lessonfinish="1.1"'));
 run('lessonView=labLessons.at(-1).id;drawDedicatedLesson()');assert.ok(!run('root.innerHTML').includes('data-lessonnext'));
 assert.equal((app.match(/<details class="lablesson" data-lesson=/g)||[]).length,0);
 assert.ok(app.includes('data-openlesson='));
 console.log('PASS: dedicated view, origin/cursor, selected tab, scroll, project return, next lesson, existing status, last lesson and report markup.');
+
+assert.match(fs.readFileSync('academy.css','utf8'),/#privateApp \.lessonDetail\{display:block;grid-template-columns:none;width:100%/);
+console.log('PASS: lesson is a one-column section, isolated from global article grid.');

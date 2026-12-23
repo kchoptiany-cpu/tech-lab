@@ -28,9 +28,9 @@ try:
               window.applyTestRemote=startTechLab(initial,s=>window.testState=JSON.parse(s),[],[{id:'plan-0',title:'Podstawowe obwody',status:'Planowany'}],{canMentor:()=>true,confirmed:()=>true,status:()=>'',retry:()=>{}});
             }""")
             def click(selector): page.locator(selector).first.click()
-            def lesson(id): expect(page.locator(f'article[data-lesson="{id}"]')).to_be_visible()
+            def lesson(id): expect(page.locator(f'section[data-lesson="{id}"]')).to_be_visible()
             # Home continuation opens dedicated view and returns to Home.
-            click('[data-nextlesson]'); expect(page.locator('article[data-lesson]')).to_be_visible()
+            click('[data-nextlesson]'); expect(page.locator('section[data-lesson]')).to_be_visible()
             click('[data-lessonback]'); expect(page.locator('#labHome')).to_be_visible()
             page.evaluate("document.querySelector('[data-labnav=academy]').click()")
             expect(page.locator('[data-openlesson]')).to_have_count(141)
@@ -41,6 +41,14 @@ try:
             y=page.evaluate('scrollY')
             click('[data-openlesson="1.1"]'); lesson('1.1')
             expect(page.locator('[data-openlesson]')).to_have_count(0)
+            # Guard against the global two-column article rule.
+            detail=page.locator('.lessonDetail')
+            assert detail.evaluate("el=>getComputedStyle(el).display") == 'block'
+            boxes=[page.locator(selector).bounding_box() for selector in [
+                '.lessonHeader','.lessonDetail h2','.lessonTabs','.lessonDetail .academy-material']]
+            assert all(b and b['width'] >= detail.bounding_box()['width'] * .75 for b in boxes), boxes
+            assert all(a['y']+a['height'] <= b['y']+2 for a,b in zip(boxes,boxes[1:])),boxes
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
             expect(page.locator('[data-lesson-panel=theory]')).to_be_visible()
             click('[data-lessontab=diagram]')
             expect(page.locator('[data-lesson-panel=diagram] svg').first).to_be_visible()
@@ -74,7 +82,7 @@ try:
             # Open from project and return directly to it.
             page.locator('#lessonSearch').fill('1.1')
             click('[data-openlesson="1.1"]');click('[data-lessontab=practice]');click('[data-academyproject="plan-0"]')
-            click('[data-planlesson]');expect(page.locator('article[data-lesson]')).to_be_visible()
+            click('[data-planlesson]');expect(page.locator('section[data-lesson]')).to_be_visible()
             expect(page.locator('[data-lessonback]')).to_contain_text('Wróć do projektu')
             click('[data-lessonback]');expect(page.locator('[data-bomback]')).to_be_visible()
             assert not errors,errors
