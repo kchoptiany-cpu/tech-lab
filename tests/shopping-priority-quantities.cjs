@@ -1,13 +1,13 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const app=fs.readFileSync('assets/workshop.3.11.8.js','utf8');
+const app=fs.readFileSync('assets/workshop.3.12.0.js','utf8');
 const html=fs.readFileSync('index.html','utf8'),sw=fs.readFileSync('sw.js','utf8');
-assert.ok(html.includes('workshop.3.11.8.js')&&sw.includes('3.11.8')&&html.includes('budgetPriority'));
+assert.ok(html.includes('workshop.3.12.0.js')&&sw.includes('3.12.0')&&html.includes('budgetPriority'));
 const product={id:52,list:'v9',name:'ESP32-S3',shop:'Mikrobot',cat:'Elektronika',price:39.99,net:32.51,qty:2,required:2,total:79.98,pack:[1,'szt.']};
 const other={...product,id:77,name:'Inny',qty:1,required:1,total:39.99};
 const nodes=new Map(),$=id=>{if(!nodes.has(id))nodes.set(id,{style:{},addEventListener(){}});return nodes.get(id)};
 const initial={edits:{},added:[],deleted:{},photos:{},priority:{77:true},done:{},received:{},lab:{stock:{receipts:{},manual:{},moves:[],bom:{},meta:{}}}};
 let failures=0,fail=false;
-const ctx=vm.createContext({URL,Date,$,data:[product,other],state:structuredClone(initial),list:'priority',stockUnits:{},reusableIds:new Set(),stockEligible:()=>true,eligibleRecord:()=>true,definedParts:()=>new Map(),stockState:()=>ctx.state.lab.stock,save:()=>!fail,applyEdits(){},render(){},alert(){failures++},confirm:()=>true,offerSplit(){},splitFor:()=>false,showDelivery(){},giftTotals(){},shipping:()=>({amount:0}),money:n=>Math.round(n*100)/100,esc:x=>x,sum:xs=>xs.reduce((a,b)=>a+b.total,0)});
+const ctx=vm.createContext({URL,Date,$,document:{addEventListener(){}},data:[product,other],state:structuredClone(initial),list:'priority',stockUnits:{},reusableIds:new Set(),stockEligible:()=>true,eligibleRecord:()=>true,definedParts:()=>new Map(),stockState:()=>ctx.state.lab.stock,save:()=>!fail,applyEdits(){},render(){},alert(){failures++},confirm:()=>true,offerSplit(){},splitFor:()=>false,showDelivery(){},giftTotals(){},shipping:()=>({amount:0}),money:n=>Math.round(n*100)/100,esc:x=>x,sum:xs=>xs.reduce((a,b)=>a+b.total,0)});
 const run=s=>vm.runInContext(s,ctx);
 const slice=(a,b)=>app.slice(app.indexOf(a),app.indexOf(b,app.indexOf(a)));
 run(app.slice(0,app.indexOf('function studyDuration(')));
