@@ -555,15 +555,15 @@ function drawHome(){
  const open=data.filter(d=>!state.done[d.id]),received=data.filter(d=>state.received[d.id]).length,bought=data.length-open.length
  const study=studyStats(l),ratio=n=>data.length?100*n/data.length:0
  const tiles=[
- ['diagnostics','Diagnostyka','Synchronizacja i monitoring','Stan systemu'],
- ['projects','Projekty','Budowa urządzeń',active.length+' w toku'],
- ['shopping','Zakupy','Listy i budżet',open.length+' do kupienia'],
- ['inventory','Magazyn','Podzespoły',stockRows().length+' pozycji'],
  ['academy','AI Academy','Lekcje i mentor',pr+' / '+total+' praktycznie'],
+ ['projects','Projekty','Budowa urządzeń',active.length+' w toku'],
  ['toolkit','Narzędzia techniczne','Kalkulatory i komponenty',TLToolkit.defs.length+' kalkulatorów'],
  ['knowledge','Baza wiedzy','Dokumentacja',l.records.knowledge.length+' notatek'],
- ['printing','Druk 3D','Modele i wydruki',l.records.printing.length+' pozycji'],
  ['network','Infrastruktura','Sieci i serwer',l.records.network.length+' pozycji'],
+ ['printing','Druk 3D','Modele i wydruki',l.records.printing.length+' pozycji'],
+ ['diagnostics','Diagnostyka','Synchronizacja i monitoring','Stan systemu'],
+ ['inventory','Magazyn','Podzespoły',stockRows().length+' pozycji'],
+ ['shopping','Zakupy','Listy i budżet',open.length+' do kupienia'],
  ['ideas','Pomysły','Nowe konstrukcje',l.records.ideas.length+' pomysłów']]
  $('labHome').innerHTML='<section class="udHero" aria-label="Nauka"><div class="udHeroIcon">'+icon('academy')+'</div><div class="udHeroBody"><div class="eyebrow">AI ACADEMY · NAUKA</div><h2>Nauka</h2><p class="udNext">'+esc(next.id+' · '+next.title)+'</p><small>'+esc(sector?.name||'')+'</small><div class="udProgressLabel"><span>Przećwiczone lub opanowane</span><strong>'+pr+' / '+total+' · '+pct+'%</strong></div>'+progressBar(pr,total)+'<button class="primary udContinue" data-nextlesson="'+esc(next.id)+'">'+(current?'Kontynuuj naukę':'Otwórz lekcję')+' <span aria-hidden="true">→</span></button><small class="udStudy">Czas nauki: '+esc(studyLabel(study))+(study.estimate?' · z szacunkiem':'')+'</small></div></section>'+
  '<div class="udSectionTitle"><h2>Twój warsztat</h2><small>Wszystkie moduły</small></div><div class="udTiles">'+tiles.map(([k,title,desc,stat])=>'<button class="udTile" data-labnav="'+k+'"><span class="udTileIcon">'+icon(k)+'</span><strong>'+esc(title)+'</strong><span class="udTileDesc">'+esc(desc)+'</span><small>'+esc(stat)+'</small></button>').join('')+'</div>'+
