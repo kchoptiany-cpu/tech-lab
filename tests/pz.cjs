@@ -1,7 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const app=fs.readFileSync('assets/workshop.3.12.0.js','utf8');
+const app=fs.readFileSync('assets/workshop.3.12.2.js','utf8');
 const html=fs.readFileSync('index.html','utf8'),sw=fs.readFileSync('sw.js','utf8');
-assert.ok(html.includes('workshop.3.12.0.js')&&sw.includes('3.12.0')&&html.includes('budgetPriority'));
+assert.ok(html.includes('workshop.3.12.2.js')&&sw.includes('3.12.2')&&html.includes('budgetPriority'));
 const product={id:52,list:'v9',name:'ESP32-S3',shop:'Mikrobot',cat:'Elektronika',price:39.99,net:32.51,qty:2,required:2,total:79.98,pack:[1,'szt.']};
 const other={...product,id:77,name:'Inny',qty:1,required:1,total:39.99};
 const nodes=new Map(),$=id=>{if(!nodes.has(id))nodes.set(id,{style:{},addEventListener(){}});return nodes.get(id)};
@@ -46,3 +46,29 @@ run(fs.readFileSync('assets/sync-core.3.11.5.js','utf8'));
 const base=structuredClone(initial),local=structuredClone(ctx.state),remote=structuredClone(initial);remote.done[52]=true;
 ctx.base=base;ctx.local=local;ctx.remote=remote;assert.equal(run('TLSync.merge(base,local,remote).ok'),false);
 console.log('PASS: PZ grouped + partial, actual supplier/prices, rollback, duplicate detection, stock, cancellation, backup and sync conflict.');
+
+assert.equal(run('pzVatPrice("100,00","net")'),'123,00');
+assert.equal(run('pzVatPrice("123.00","gross")'),'100,00');
+assert.equal(run('pzVatPrice("29,90","gross")'),'24,31');
+assert.equal(run('pzVatPrice("24,31","net")'),'29,90');
+assert.equal(run('pzVatPrice("0,03","gross")'),'0,02');
+assert.equal(run('pzVatPrice("","net")'),'');
+assert.equal(run('pzVatPrice("1,234","net")'),'');
+assert.equal(run('pzVatPrice("-1","net")'),'');
+assert.equal(run('pzVatPrice("0","net")'),'0,00');
+assert.equal(run('pzInputPrice(",5")'),0.5);
+assert.ok(Number.isNaN(run('pzInputPrice("1e3")')));
+const elements={};
+const row={querySelector:s=>elements[s]};
+for(const id of ['qty','net','gross','check']){
+ const selector='[data-pz-'+id+']';
+ elements[selector]={value:'',checked:false,closest:()=>row,matches:s=>s.split(',').includes(selector)};
+}
+const edit=(id,value)=>{ctx.inputEl=elements['[data-pz-'+id+']'];ctx.inputEl.value=value;run('pzEditLine(inputEl)');};
+edit('qty','1');assert.equal(elements['[data-pz-check]'].checked,true);
+elements['[data-pz-check]'].checked=false;
+edit('net','20,00');assert.equal(elements['[data-pz-gross]'].value,'24,60');assert.equal(elements['[data-pz-check]'].checked,true);
+edit('gross','12.30');assert.equal(elements['[data-pz-net]'].value,'10,00');assert.equal(elements['[data-pz-gross]'].value,'12.30');
+edit('gross','0,03');assert.equal(elements['[data-pz-net]'].value,'0,02');assert.equal(elements['[data-pz-gross]'].value,'0,03');
+edit('net','');assert.equal(elements['[data-pz-gross]'].value,'');
+console.log('PASS: Two-way VAT 23%, comma/dot, rounding, last edited field, automatic selection and editable quantity.');

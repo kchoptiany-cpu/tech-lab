@@ -42,10 +42,18 @@ with sync_playwright() as pw:
   e("api.navigateLab('shopping'); api.setPurchased(991,true); api.setPurchased(992,true); api.setPurchased(993,true)")
   e("click('[data-pz-open]')")
   assert a.locator('#pzForm').is_visible()
-  a.locator('[data-id="991"] [data-pz-check]').check()
-  a.locator('[data-id="991"] [data-pz-qty]').fill("2")
-  a.locator('[data-id="991"] [data-pz-gross]').fill("17.50")
-  a.locator('[data-id="991"] [data-pz-net]').fill("14.23")
+  qty=a.locator('#pzForm [data-id="991"] [data-pz-qty]')
+  net=a.locator('#pzForm [data-id="991"] [data-pz-net]')
+  gross=a.locator('#pzForm [data-id="991"] [data-pz-gross]')
+  checked=a.locator('#pzForm [data-id="991"] [data-pz-check]')
+  assert qty.is_enabled() and net.is_enabled() and gross.is_enabled() and not checked.is_checked()
+  qty.fill("2")
+  assert checked.is_checked()
+  net.fill("20,00")
+  assert gross.input_value()=="24,60"
+  gross.fill("17.50")
+  assert net.input_value()=="14,23"
+  assert gross.input_value()=="17.50"
   a.locator('[data-id="992"] [data-pz-check]').check()
   a.locator('[data-id="992"] [data-pz-qty]').fill("1")
   a.locator('#pzForm [name=shop]').fill("Botland")
