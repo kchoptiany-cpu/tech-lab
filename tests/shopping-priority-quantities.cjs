@@ -1,7 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const app=fs.readFileSync('assets/workshop.3.12.2.js','utf8');
+const app=fs.readFileSync('assets/workshop.3.12.3.js','utf8');
 const html=fs.readFileSync('index.html','utf8'),sw=fs.readFileSync('sw.js','utf8');
-assert.ok(html.includes('workshop.3.12.2.js')&&sw.includes('3.12.2')&&html.includes('budgetPriority'));
+assert.ok(html.includes('workshop.3.12.3.js')&&sw.includes('3.12.3')&&html.includes('budgetPriority'));
 const product={id:52,list:'v9',name:'ESP32-S3',shop:'Mikrobot',cat:'Elektronika',price:39.99,net:32.51,qty:2,required:2,total:79.98,pack:[1,'szt.']};
 const other={...product,id:77,name:'Inny',qty:1,required:1,total:39.99};
 const nodes=new Map(),$=id=>{if(!nodes.has(id))nodes.set(id,{style:{},addEventListener(){}});return nodes.get(id)};

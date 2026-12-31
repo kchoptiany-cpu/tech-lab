@@ -1,7 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const app=fs.readFileSync('assets/workshop.3.12.2.js','utf8');
+const app=fs.readFileSync('assets/workshop.3.12.3.js','utf8');
 const html=fs.readFileSync('index.html','utf8'),sw=fs.readFileSync('sw.js','utf8');
-assert.ok(html.includes('workshop.3.12.2.js')&&sw.includes('3.12.2')&&html.includes('budgetPriority'));
+assert.ok(html.includes('workshop.3.12.3.js')&&sw.includes('3.12.3')&&html.includes('budgetPriority'));
 const product={id:52,list:'v9',name:'ESP32-S3',shop:'Mikrobot',cat:'Elektronika',price:39.99,net:32.51,qty:2,required:2,total:79.98,pack:[1,'szt.']};
 const other={...product,id:77,name:'Inny',qty:1,required:1,total:39.99};
 const nodes=new Map(),$=id=>{if(!nodes.has(id))nodes.set(id,{style:{},addEventListener(){}});return nodes.get(id)};
@@ -72,3 +72,32 @@ edit('gross','12.30');assert.equal(elements['[data-pz-net]'].value,'10,00');asse
 edit('gross','0,03');assert.equal(elements['[data-pz-net]'].value,'0,02');assert.equal(elements['[data-pz-gross]'].value,'0,03');
 edit('net','');assert.equal(elements['[data-pz-gross]'].value,'');
 console.log('PASS: Two-way VAT 23%, comma/dot, rounding, last edited field, automatic selection and editable quantity.');
+
+// Amend in place, never create a second receipt or silently change old movements.
+ctx.state=structuredClone(initial);run('setPurchased("52",true);setPurchased("77",true)');
+ctx.input=doc('edit-a',[{productId:'52',packs:1,price:29.90,net:24.31},{productId:'77',packs:1,price:12,net:9.76}]);run('pzCommit(input)');
+const amend=fn=>{ctx.expected=run('JSON.stringify(pzDocs()["edit-a"])');ctx.correction=JSON.parse(ctx.expected);fn(ctx.correction);return run('pzAmend("edit-a",correction,expected)')};
+let result=amend(d=>{d.shop='Mikrobot';d.lines[0].packs=2;d.lines[0].price=24.6;d.lines[0].net=20;d.reference='F-2'});
+assert.equal(result.number,'PZ/2026/edit-a');assert.equal(result.revisions.length,1);assert.equal(result.revisions[0].shop,'Botland');assert.equal(run('Object.keys(pzDocs()).length'),1);assert.equal(run('stockRows()[0].available'),2);assert.equal(run('stockRows()[0].cost'),24.6);assert.equal(run('pzPending(data[0])'),0);
+assert.equal(run('pzPriceHistory(stockKey(data[0])).filter(x=>x.pzNumber).length'),1);
+assert.equal(run('pzPriceHistory(stockKey(data[0])).find(x=>x.pzNumber).shop'),'Mikrobot');
+const stale=ctx.expected;assert.throws(()=>run('pzAmend("edit-a",correction,expected)'),/zmieniło/);
+const saved=run('JSON.stringify(state)');assert.throws(()=>amend(d=>{d.lines[0].packs=3}),/ilość/);assert.equal(run('JSON.stringify(state)'),saved);
+fail=true;assert.throws(()=>amend(d=>{d.lines[0].packs=1;d.lines[1].packs=0}),/zapisu/);fail=false;assert.equal(run('JSON.stringify(state)'),saved);
+amend(d=>{d.lines[0].packs=1;d.lines[1].packs=0});assert.equal(run('pzPending(data[0])'),1);assert.equal(run('pzPending(data[1])'),1);assert.equal(run('stockRows().length'),1);assert.equal(run('stockRows()[0].available'),1);
+assert.equal(run('pzDocs()["edit-a"].lines.length'),1);assert.equal(run('pzDocs()["edit-a"].revisions.length'),2);
+// Subsequent PZ unaffected by editing this one.
+ctx.input=doc('edit-b',[{productId:'52',packs:1,price:10,net:8.13}]);run('pzCommit(input)');
+amend(d=>{d.lines[0].price=12.3;d.lines[0].net=10});assert.equal(run('stockRows()[0].available'),2);assert.equal(run('stockRows()[0].cost'),11.15);assert.equal(run('pzDocs()["edit-b"].lines[0].price'),10);
+ctx.state.lab.stock.moves.push({key:ctx.state.lab.stock.receipts[52].key,type:'use',qty:1,cost:11.15});
+assert.throws(()=>amend(d=>{d.lines[0].packs=0}),/ilość/);assert.throws(()=>amend(d=>{d.lines[0].price=100}),/ceny/);
+amend(d=>{d.reference='FV-3';d.shipping=3});assert.equal(run('pzDocs()["edit-a"].reference'),'FV-3');assert.equal(run('stockRows()[0].available'),1);assert.equal(ctx.state.lab.stock.moves[0].cost,11.15);
+assert.doesNotThrow(()=>run('TLStability.validateBackup({format:"tech-lab-v2",state},data)'));
+console.log('PASS: amendment identity, history, qty up/down, removed line, separate PZ, costs, stale/rejected rollback, protected used stock and backup.');
+// A split kit preserves physical component counts while its unused valuation may be corrected.
+ctx.state=structuredClone(initial);ctx.splitFor=id=>ctx.state.lab.stock.splits?.[id];run('setPurchased("52",true)');ctx.input=doc('edit-a',[{productId:'52',packs:2,price:20,net:16.26}]);run('pzCommit(input)');
+ctx.state.lab.stock.kits={52:{count:2,rows:[{key:'part-x',qty:2}]}};ctx.state.lab.stock.splits={52:{packs:2,count:2,rows:[{key:'part-x',name:'Part X',unit:'szt.',qty:4,cost:10}]}};
+amend(d=>{d.lines[0].price=30.75;d.lines[0].net=25});assert.equal(ctx.state.lab.stock.splits[52].rows[0].cost,15.375);assert.equal(run('stockRows()[0].available'),4);
+assert.throws(()=>amend(d=>{d.lines[0].packs=1}),/ilość/);
+ctx.state.lab.stock.moves.push({key:'part-x',type:'use',qty:1,cost:15.375});assert.throws(()=>amend(d=>{d.lines[0].price=40}),/ceny/);
+console.log('PASS: split kit value allocation, no quantity changes after split, moved component price protected.');
